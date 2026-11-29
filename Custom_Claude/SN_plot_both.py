@@ -38,6 +38,7 @@ class SN():
         self.parallel = parallel
         self.info_prefix = "Cs"      # old part files were always named Cs_gamma_..., keep that for old runs
         self.pkl_tag = "5E6_ERv2"    # old output name read by Wrapup_analysis_v4
+        self.pkl_path = "/lzdata/runzezhang/result/GR_sims/"
         if self.parallel:
             # chunked folders are inside the run folder of the parallel files (see chunk_root_format.py)
             run_path = f"/lzdata/runzezhang/result/GR_sims/gamma/{self.source}/run_{temperature}K_{'dp' if self.doped else 'nd'}/"
@@ -48,6 +49,7 @@ class SN():
             self.base_path2 = self.base_path
             self.info_prefix = self.source  # readroot_list_gamma writes {source}_gamma_...
             self.pkl_tag = f"parallel_claude_v1_{temperature}K"  # read by Wrapup_analysis_claude_v1
+            self.pkl_path = run_path  # parallel pkl goes into the run folder
 
         if G4_events_gamma is not None:
             self.G4_events_total = float(G4_events_gamma)
@@ -1293,7 +1295,7 @@ class SN():
 
         print("all vs primary counts", cumulative_threshold_per_scatter_array_all[0][0],cumulative_threshold_per_scatter_array_primary[0][0])
         # output form, rate facotr to mHz, enenrgy edges, counts above the bin edge, counts* counts above the bin edge
-        with open(f"/lzdata/runzezhang/result/GR_sims/{self.source}{self.volume}_output_{self.pkl_tag}.pkl", "wb") as f:
+        with open(self.pkl_path + f"{self.source}{self.volume}_output_{self.pkl_tag}.pkl", "wb") as f:
             pickle.dump(output_list, f)
 
         # plot the graph
@@ -1545,7 +1547,7 @@ class SN():
                        cumulative_threshold_array[0]]
         # output form, rate facotr to mHz, enenrgy edges, counts above the bin edge, counts* counts above the bin edge
         doped_tag = self.pkl_tag if self.parallel else "full_track"
-        with open(f"/lzdata/runzezhang/result/GR_sims/{self.source}{self.volume}_doped_output_{doped_tag}.pkl", "wb") as f:
+        with open(self.pkl_path + f"{self.source}{self.volume}_doped_output_{doped_tag}.pkl", "wb") as f:
             pickle.dump(output_list, f)
 
         return total_counts, bins_kev

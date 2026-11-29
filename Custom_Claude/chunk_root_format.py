@@ -65,8 +65,8 @@ class ReadRoot:
         if doped:
             self.selected_columns = self.selected_columns_doped
 
-    def chunk_and_write_root(self, start_chunk_cum = 0,num_chunks=10, output_dir=None):
-        # num_chunks is per input file: 8 parallel files with num_chunks=10 give 80 chunk files,
+    def chunk_and_write_root(self, start_chunk_cum = 0,nums_chunk_per_file=10, output_dir=None):
+        # nums_chunk_per_file is per input file: 8 parallel files with nums_chunk_per_file=10 give 80 chunk files,
         # numbered dmx_{source}_1.root ... dmx_{source}_80.root
         if output_dir is None:
             if self.parallel:
@@ -84,7 +84,7 @@ class ReadRoot:
         chunk_num = start_chunk_cum
         events_per_file = []
         for run, filepath in enumerate(self.filepaths, start=1):
-            chunk_num, n_events = self.chunk_one_file(filepath, run, chunk_num, num_chunks, output_dir)
+            chunk_num, n_events = self.chunk_one_file(filepath, run, chunk_num, nums_chunk_per_file, output_dir)
             events_per_file.append({"Run": run, "File": os.path.basename(filepath), "Events": n_events,
                                     "Last chunk": chunk_num})
 
@@ -96,7 +96,7 @@ class ReadRoot:
                   "total events", sum(r["Events"] for r in events_per_file))
         print(f"\nFinished chunking into {chunk_num - start_chunk_cum} files (last chunk number {chunk_num}) in {output_dir}.")
 
-    def chunk_one_file(self, filepath, run, chunk_num, num_chunks, output_dir):
+    def chunk_one_file(self, filepath, run, chunk_num, nums_chunk_per_file, output_dir):
         print(f"\nrun {run}: {filepath}")
         with uproot.open(filepath) as file:
 
@@ -105,13 +105,13 @@ class ReadRoot:
             total_entries = int(tree.num_entries)
             print(f"Total entries in original file: {total_entries}")
 
-            # Calculate entries per chunk (rounded up, so the file gives num_chunks chunks, not num_chunks + 1)
-            entries_per_chunk = int(np.ceil(total_entries / num_chunks))
+            # Calculate entries per chunk (rounded up, so the file gives nums_chunk_per_file chunks, not nums_chunk_per_file + 1)
+            entries_per_chunk = int(np.ceil(total_entries / nums_chunk_per_file))
             # Ensure all entries are covered, handle remainder
-            entry_steps = [entries_per_chunk] * (num_chunks - 1)
+            entry_steps = [entries_per_chunk] * (nums_chunk_per_file - 1)
             entry_steps.append(total_entries - sum(entry_steps))
 
-            print(f"Splitting into {num_chunks} chunks.")
+            print(f"Splitting into {nums_chunk_per_file} chunks.")
             print(f"Entries per chunk (approx): {entries_per_chunk}")
 
             # Get the schema (data types) of the selected columns for writing
@@ -184,8 +184,8 @@ class ReadRoot:
 if __name__ == "__main__":
     # reader = ReadRoot(doped=False, source= "Cs")
     # reader = ReadRoot(doped=True, source="Cs")
-    # reader.chunk_and_write_root(start_chunk_cum=0,num_chunks=20)
+    # reader.chunk_and_write_root(start_chunk_cum=0,nums_chunk_per_file=20)
 
     # parallel files: 8 files x 10 chunks per file -> dmx_Cs_1.root ... dmx_Cs_80.root
     reader = ReadRoot(doped=False, source="cs137", parallel_pattern="gamma_p*.root")
-    reader.chunk_and_write_root(start_chunk_cum=0, num_chunks=10)
+    reader.chunk_and_write_root(start_chunk_cum=0, nums_chunk_per_file=10)

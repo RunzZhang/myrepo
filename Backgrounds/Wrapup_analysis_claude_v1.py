@@ -15,9 +15,12 @@ from matplotlib.legend_handler import HandlerTuple
 from matplotlib.lines import Line2D
 
 class integrated_analysis():
-    def __init__(self, volume="", sim_temperature=119.6):
+    def __init__(self, volume="", sim_temperature=119.6, sim_source_names=None):
         # sim_temperature: temperature of the parallel sims, picks *_parallel_claude_v1_{sim_temperature}K.pkl
+        # sim_source_names: source name used in the sims (folder gamma/{name}/ and pkl name), e.g. "Cs" -> "cs137";
+        # a source not listed uses its own name
         self.sim_temperature = sim_temperature
+        self.sim_source_names = {"Cs": "cs137"} if sim_source_names is None else sim_source_names
         self.output_path = '/data/runzezhang/result/gamma_rejection/'
         self.plot_path = '/data/runzezhang/result/gamma_rejection/plot/claude_v1/'
         os.makedirs(self.plot_path, exist_ok=True)
@@ -214,10 +217,13 @@ class integrated_analysis():
         for source, source_config in self.gamma_source_group.items():
             # print
 
+            # parallel sims: pkl is in the run folder, run_{T}K_nd (non-doped) and run_{T}K_dp (doped)
             sim_tag = f"parallel_claude_v1_{self.sim_temperature}K"
-            source_config["sim"]["pure_address"] = self.base_path + source + self.volume_option + f"_output_{sim_tag}.pkl"
+            sim_name = self.sim_source_names.get(source, source)
+            run_path = self.base_path + f"gamma/{sim_name}/run_{self.sim_temperature}K_"
+            source_config["sim"]["pure_address"] = run_path + "nd/" + sim_name + self.volume_option + f"_output_{sim_tag}.pkl"
             source_config["sim"][
-                    "doped_address"] = self.base_path + source + self.volume_option + f"_doped_output_{sim_tag}.pkl"
+                    "doped_address"] = run_path + "dp/" + sim_name + self.volume_option + f"_doped_output_{sim_tag}.pkl"
 
             for temperature, temp_config in source_config["exp"].items():
                 if temp_config["raw_path"] != []:
