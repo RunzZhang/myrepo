@@ -93,13 +93,16 @@ class SN():
         # for i in range(1, 11):
                 self.main_body(i)
                 loaded += 1
+            except FileNotFoundError as e:
+                # no more part files: stop here
+                print(f"part {i} not found, stopping after {loaded} parts:", e)
+                break
             except Exception as e:
                 print(e)
                 continue
         # self.main_body(1)
-        if self.parallel and loaded < num_chunks:
-            print(f"WARNING: only {loaded} of {num_chunks} parts loaded, but G4_events_gamma = "
-                  f"{self.G4_events_total:.3g} counts all events; the rate is too low by about {loaded}/{num_chunks}")
+        print(f"{loaded} parts loaded (num_chunks = {num_chunks}); G4 events for normalisation = "
+              f"{self.G4_events_total:.6g}. The parts must cover all chunks, or the rate is too low.")
         self.combine_df()
         self.data_analysis()
 

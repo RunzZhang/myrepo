@@ -177,6 +177,10 @@ class ReadRoot():
             for i in range(1, num_chunks + 1):
                 try:
                     self.main_body(i)
+                except FileNotFoundError as e:
+                    # no more chunk files: stop instead of reusing the last chunk
+                    print(f"chunk {i} not found, stopping after {i - 1} chunks:", e)
+                    break
                 except Exception as e:
                     print(f"chunk {i} failed:", e)
                     continue
