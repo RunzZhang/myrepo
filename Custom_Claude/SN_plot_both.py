@@ -94,9 +94,9 @@ class SN():
                 self.main_body(i)
                 loaded += 1
             except FileNotFoundError as e:
-                # no more part files: stop here
-                print(f"part {i} not found, stopping after {loaded} parts:", e)
-                break
+                # missing part: skip it
+                print(f"part {i} not found, skipped:", e)
+                continue
             except Exception as e:
                 print(e)
                 continue
