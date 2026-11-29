@@ -14,10 +14,10 @@ EVENT_OFFSET = 10**5  # larger than the events in any one file; keep the same in
 # change the mac name and chunk folder to save the macro configuration
 class ReadRoot:
     def __init__(self, doped = False, source ="Cs", parallel_pattern=None):
-        # parallel_pattern: glob of the parallel files inside base_path, e.g. "dmx_gray_Cs_1e7_*.root".
+        # parallel_pattern: glob of the parallel files inside base_path, e.g. "dmx_Cs_1e7_*.root".
         # None keeps the old behaviour: one file, self.filepath.
-        self.base_path = "/lzdata/runzezhang/result/GR_sims/gamma/run_119.6K_nd/"
-        self.plot_path = '/lzdata/runzezhang/result/GR_sims/plot/'
+        self.base_path = f"/lzdata/runzezhang/result/GR_sims/gamma/{source}/run_119.6K_nd/"
+        self.plot_path = f'/lzdata/runzezhang/result/GR_sims/plot/'
 
         # self.base_path = "/lzdata/runzezhang/result/TN_box/"
         # self.plot_path = '/lzdata/runzezhang/result/TN_box/plot/'
