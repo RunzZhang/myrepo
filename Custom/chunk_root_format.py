@@ -25,8 +25,10 @@ class ReadRoot:
         # self.false_2_path_mid = self.base_path + self.false_2_mid
         # self.signal_path_mid = self.base_path + self.signal_mid
         # self.signal_path = self.base_path + self.signal
+        self.doped = doped
         self.source = source
-        self.filepath = self.base_path + f"dmx_{self.source}_5E6_ER.root"
+        # self.filepath = self.base_path + f"dmx_{self.source}_5E6_ER.root"
+        self.filepath = self.base_path + f"dmx_gray_{self.source}_1e7.root"
         # self.filepath = self.base_path + "dmx_AmLi.root" # test
         self.tree_name = "tree"  # Assuming your TTree is named "tree"
 
@@ -42,7 +44,10 @@ class ReadRoot:
 
     def chunk_and_write_root(self, start_chunk_cum = 0,num_chunks=20, output_dir=None):
         if output_dir is None:
-            output_dir = os.path.join(self.base_path, f"chunked_root_files_{self.source}_5E6_ER")
+            if self.doped:
+                output_dir = os.path.join(self.base_path, f"chunked_root_files_{self.source}_1E8_shell")
+            else:
+                output_dir = os.path.join(self.base_path, f"chunked_root_files_{self.source}_5E6_ER")
         os.makedirs(output_dir, exist_ok=True)
 
         with uproot.open(self.filepath) as file:
@@ -99,6 +104,6 @@ class ReadRoot:
 
 # Example usage:
 if __name__ == "__main__":
-    reader = ReadRoot(doped=False, source= "Cs")
-    # reader = ReadRoot(doped=True, source="Cs")
+    # reader = ReadRoot(doped=False, source= "Cs")
+    reader = ReadRoot(doped=True, source="Cs")
     reader.chunk_and_write_root(start_chunk_cum=0,num_chunks=20)

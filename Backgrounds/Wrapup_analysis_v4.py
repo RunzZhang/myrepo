@@ -142,6 +142,7 @@ class integrated_analysis():
         # if self.volume_option=="":
         #     self.background_116_sorted_path = ['Background-11_7-8_exposures',"Background-11_15-17_exposures",
         #                                 "Background-11_26-30_exposures", "Background-12_5-8_exposures",
+
         #                                 'Background-1_12-13_exposures','Background-1_17-20_exposures']
         #     self.background_exp_116_raw_len = len(self.background_116_sorted_path)
         #     self.background_119_sorted_path = ["Background-1_30-2_2_exposures","Background-2_17-20_exposures",
