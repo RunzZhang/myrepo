@@ -195,4 +195,4 @@ if __name__ == "__main__":
 
     # parallel files: 8 files x 10 chunks per file -> dmx_Cs_1.root ... dmx_Cs_80.root
     reader = ReadRoot(doped=False, source="cs137", parallel_pattern="gamma_p*.root")
-    reader.chunk_and_write_root(start_chunk_cum=0, nums_chunk_per_file=10)
+    reader.chunk_and_write_root(start_chunk_cum=0, nums_chunk_per_file=5)

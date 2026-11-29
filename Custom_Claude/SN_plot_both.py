@@ -1835,7 +1835,7 @@ if __name__=="__main__":
     # sn = SN(doped=False, source="Cs", volume="bulk")
     # sn = SN(doped=False, source="Cs", volume="dome")
     # parallel files (8 files x 10 chunks):
-    sn = SN(doped=False, source="cs137", volume="bulk", parallel=True, num_chunks=80)
+    sn = SN(doped=False, source="cs137", volume="bulk", parallel=True, num_chunks=40)
     #
     # sn = SN(doped=True, source="Co", volume="bulk")
     # sn = SN(doped=True, source="Co", volume="dome")
