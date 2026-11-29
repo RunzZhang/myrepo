@@ -153,6 +153,10 @@ class ReadRoot():
         self.doped = doped
         self.base_path = "/lzdata/runzezhang/result/GR_sims/chunked_root_files_Cs_5E6_ER/"
         self.base_path2 = "/lzdata/runzezhang/result/GR_sims/chunked_root_files_Cs_5E6_ER/"
+
+        self.base_path = "/lzdata/runzezhang/result/GR_sims/chunked_root_files_Cs_5E6_ER_new_jar/"
+        self.base_path2 = "/lzdata/runzezhang/result/GR_sims/chunked_root_files_Cs_5E6_ER_new_jar/"
+
         if self.doped:
             self.base_path = "/lzdata/runzezhang/result/GR_sims/chunked_root_files_Cs_1E8_shell/"
             self.base_path2 = "/lzdata/runzezhang/result/GR_sims/chunked_root_files_Cs_1E8_shell/"

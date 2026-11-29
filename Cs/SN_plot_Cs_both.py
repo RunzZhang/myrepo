@@ -25,8 +25,12 @@ class SN():
         # self.base_path = "/lzdata/runzezhang/result/GR_sims/chunked_root_files_Cs_ar_1E6_phot/"
         # self.base_path2 = "/lzdata/runzezhang/result/GR_sims/chunked_root_files_Cs_ar_1E6_phot/"
 
-        self.base_path = "/lzdata/runzezhang/result/GR_sims/chunked_root_files_Cs_5E6_ER/"
-        self.base_path2 = "/lzdata/runzezhang/result/GR_sims/chunked_root_files_Cs_5E6_ER/"
+        # self.base_path = "/lzdata/runzezhang/result/GR_sims/chunked_root_files_Cs_5E6_ER/"
+        # self.base_path2 = "/lzdata/runzezhang/result/GR_sims/chunked_root_files_Cs_5E6_ER/"
+
+        self.base_path = "/lzdata/runzezhang/result/GR_sims/chunked_root_files_Cs_5E6_ER_new_jar/"
+        self.base_path2 = "/lzdata/runzezhang/result/GR_sims/chunked_root_files_Cs_5E6_ER_new_jar/"
+
         if self.doped:
             self.base_path = self.doped_path
 
@@ -1079,7 +1083,10 @@ class SN():
         print("all vs primary counts", cumulative_threshold_per_scatter_array_all[0][0],
               cumulative_threshold_per_scatter_array_primary[0][0])
         # output form, rate facotr to mHz, enenrgy edges, counts above the bin edge, counts* counts above the bin edge
-        with open("/lzdata/runzezhang/result/GR_sims/Cs_output_5E6_ERv2.pkl", "wb") as f:
+        # with open("/lzdata/runzezhang/result/GR_sims/Cs_output_5E6_ERv2.pkl", "wb") as f:
+        #     pickle.dump(output_list, f)
+
+        with open("/lzdata/runzezhang/result/GR_sims/Cs_output_5E6_ERv2_new_jar.pkl", "wb") as f:
             pickle.dump(output_list, f)
         # with open("/lzdata/runzezhang/result/GR_sims/Hot_Cs_output_5E6_ERv2.pkl", "wb") as f:
         #     pickle.dump(output_list, f)
@@ -1145,7 +1152,7 @@ class SN():
             ax[1, 3].set_yscale("log")
 
             # plt.savefig(self.plot_path + "Cs_output_spectrum.pdf")
-            plt.savefig(self.plot_path + "Hot_Cs_output_spectrum.pdf")
+            # plt.savefig(self.plot_path + "Hot_Cs_output_spectrum.pdf")
 
     def write_doped_sims_results(self):
         # rate factor in mHz
