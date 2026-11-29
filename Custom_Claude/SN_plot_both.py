@@ -948,7 +948,17 @@ class SN():
         print(hist_array[0][1][1] - hist_array[0][1][0], "keV width")
         plt.savefig(self.plot_path + f"Co_cumulative_counts_function{self.out_tag}.pdf")
 
+    def print_event_numbers(self, df, name):
+        # total simulated events (used in Rate_factor) and the event numbers seen in the parts
+        print(f"[{name}] total G4 events for normalisation: {self.G4_events_gamma:.6g}")
+        if "Event" in df.columns and len(df) > 0:
+            print(f"[{name}] rows {len(df)}, events with entries {df['Event'].nunique()}, max Event {df['Event'].max():.10g}")
+        if "Run" in df.columns and "Event_local" in df.columns:
+            # parallel runs: Event is a global id, the max per file is in Event_local
+            print(f"[{name}] max Event_local per run:", df.groupby("Run")["Event_local"].max().to_dict())
+
     def write_sims_results_thesis(self, plot=True):
+        self.print_event_numbers(self.merged_df_primary, "write_sims_results_thesis primary")
         # rate factor in mHz
 
         Rate_factor = self.gamma_rate * 1000 / (self.G4_events_gamma)
@@ -1197,6 +1207,8 @@ class SN():
 
 
     def write_sims_results(self, plot= False):
+        self.print_event_numbers(self.merged_df_primary, "write_sims_results primary")
+        self.print_event_numbers(self.merged_df_all, "write_sims_results all")
 
 
         # volume cut for both analysis
@@ -1363,6 +1375,7 @@ class SN():
             # plt.savefig(self.plot_path + f"{self.source}{self.volume}_output_spectrum{self.out_tag}.pdf")
 
     def write_doped_sims_results(self):
+        self.print_event_numbers(self.merged_df_phot, "write_doped_sims_results phot")
         # rate factor in mHz
 
         Rate_factor = self.gamma_rate * 1000 / (self.G4_events_gamma)
@@ -1397,6 +1410,7 @@ class SN():
 
     
     def write_doped_sims_results_v2(self, df, bin_start_mev=0.0, bin_end_mev=1.4, bin_width_mev=0.0001, plot= False):
+        self.print_event_numbers(df, "write_doped_sims_results_v2")
 
 
         # get the volume cut
