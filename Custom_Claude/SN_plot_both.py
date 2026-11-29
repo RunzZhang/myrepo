@@ -5,7 +5,7 @@ import numpy as np
 import os
 import pickle
 class SN():
-    def __init__(self,doped= False, source="Cs", volume = "", parallel=False, num_chunks=53, G4_events_gamma=None):
+    def __init__(self,doped= False, source="Cs", volume = "", parallel=False, num_chunks=53, G4_events_gamma=None, temperature=119.6):
         # parallel=True: read the parts made from the chunks of chunk_root_format.py (parallel files)
         # num_chunks: parts 1..num_chunks are read (53 = the old range(1, 54))
         # G4_events_gamma: total simulated events; None = 5E6 as before, or for parallel=True the
@@ -39,13 +39,15 @@ class SN():
         self.info_prefix = "Cs"      # old part files were always named Cs_gamma_..., keep that for old runs
         self.pkl_tag = "5E6_ERv2"    # old output name read by Wrapup_analysis_v4
         if self.parallel:
-            self.doped_path = f"/lzdata/runzezhang/result/GR_sims/chunked_root_files_{self.source}_parallel_shell/"
-            self.base_path = f"/lzdata/runzezhang/result/GR_sims/chunked_root_files_{self.source}_parallel_ER/"
+            # chunked folders are inside the run folder of the parallel files (see chunk_root_format.py)
+            run_path = f"/lzdata/runzezhang/result/GR_sims/gamma/{self.source}/run_{temperature}K_{'dp' if self.doped else 'nd'}/"
+            self.doped_path = run_path + f"chunked_root_files_{self.source}_parallel_shell/"
+            self.base_path = run_path + f"chunked_root_files_{self.source}_parallel_ER/"
             if self.doped:
                 self.base_path = self.doped_path
             self.base_path2 = self.base_path
             self.info_prefix = self.source  # readroot_list_gamma writes {source}_gamma_...
-            self.pkl_tag = "parallel_claude_v1"  # read by Wrapup_analysis_claude_v1
+            self.pkl_tag = f"parallel_claude_v1_{temperature}K"  # read by Wrapup_analysis_claude_v1
 
         if G4_events_gamma is not None:
             self.G4_events_total = float(G4_events_gamma)
@@ -1542,7 +1544,7 @@ class SN():
         output_list = [Rate_factor, hist_array, cumulative_threshold_per_scatter_array[0],
                        cumulative_threshold_array[0]]
         # output form, rate facotr to mHz, enenrgy edges, counts above the bin edge, counts* counts above the bin edge
-        doped_tag = "parallel_claude_v1" if self.parallel else "full_track"
+        doped_tag = self.pkl_tag if self.parallel else "full_track"
         with open(f"/lzdata/runzezhang/result/GR_sims/{self.source}{self.volume}_doped_output_{doped_tag}.pkl", "wb") as f:
             pickle.dump(output_list, f)
 
@@ -1811,10 +1813,10 @@ class test_csv():
 if __name__=="__main__":
     # sn = SN(doped=True, source="Cs", volume="bulk")
     # sn = SN(doped=True, source="Cs", volume="dome")
-    sn = SN(doped=False, source="Cs", volume="bulk")
+    # sn = SN(doped=False, source="Cs", volume="bulk")
     # sn = SN(doped=False, source="Cs", volume="dome")
     # parallel files (8 files x 10 chunks):
-    # sn = SN(doped=False, source="Cs", volume="bulk", parallel=True, num_chunks=80)
+    sn = SN(doped=False, source="cs137", volume="bulk", parallel=True, num_chunks=80)
     #
     # sn = SN(doped=True, source="Co", volume="bulk")
     # sn = SN(doped=True, source="Co", volume="dome")

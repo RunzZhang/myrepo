@@ -1,5 +1,5 @@
 # Wrapup_analysis_claude_v1: copy of Wrapup_analysis_v4 for the parallel-run pipeline in Custom_Claude/.
-# Reads the *_parallel_claude_v1.pkl sims from Custom_Claude/SN_plot_both.py and writes its sim-dependent
+# Reads the *_parallel_claude_v1_{temperature}K.pkl sims from Custom_Claude/SN_plot_both.py and writes its sim-dependent
 # outputs (rate/rejection csv, pressure-plot pkl, plots in plot/claude_v1/) under separate names, so v4 is untouched.
 import pandas as pd
 import matplotlib.pyplot as plt
@@ -15,8 +15,9 @@ from matplotlib.legend_handler import HandlerTuple
 from matplotlib.lines import Line2D
 
 class integrated_analysis():
-    def __init__(self, volume=""):
-
+    def __init__(self, volume="", sim_temperature=119.6):
+        # sim_temperature: temperature of the parallel sims, picks *_parallel_claude_v1_{sim_temperature}K.pkl
+        self.sim_temperature = sim_temperature
         self.output_path = '/data/runzezhang/result/gamma_rejection/'
         self.plot_path = '/data/runzezhang/result/gamma_rejection/plot/claude_v1/'
         os.makedirs(self.plot_path, exist_ok=True)
@@ -213,9 +214,10 @@ class integrated_analysis():
         for source, source_config in self.gamma_source_group.items():
             # print
 
-            source_config["sim"]["pure_address"] = self.base_path + source + self.volume_option + "_output_parallel_claude_v1.pkl"
+            sim_tag = f"parallel_claude_v1_{self.sim_temperature}K"
+            source_config["sim"]["pure_address"] = self.base_path + source + self.volume_option + f"_output_{sim_tag}.pkl"
             source_config["sim"][
-                    "doped_address"] = self.base_path + source + self.volume_option + "_doped_output_parallel_claude_v1.pkl"
+                    "doped_address"] = self.base_path + source + self.volume_option + f"_doped_output_{sim_tag}.pkl"
 
             for temperature, temp_config in source_config["exp"].items():
                 if temp_config["raw_path"] != []:
@@ -5045,7 +5047,7 @@ class cross_plot_fiducial_volumes():
 if __name__ == "__main__":
     # IA = integrated_analysis(volume="")
     # IA =  integrated_analysis(volume="dome")
-    IA = integrated_analysis(volume="bulk")
+    IA = integrated_analysis(volume="bulk", sim_temperature=119.6)
     # test = test_csv()
     # plot = cross_plot_fiducial_volumes(pressure_plot=True)
     # plot = cross_plot_fiducial_volumes(pressure_plot=False)

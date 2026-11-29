@@ -8,15 +8,18 @@ import os, time, glob, re
 #     Event_local = event number inside its own parallel file (0 entries forward-filled)
 #     Run         = index of the parallel file (1, 2, ...)
 #     Event       = Run * EVENT_OFFSET + Event_local
-EVENT_OFFSET = 10**5  # larger than the events in any one file; keep the same in readroot_list_gamma.py
+EVENT_OFFSET = 10**8  # larger than the events in any one file; keep the same in readroot_list_gamma.py
 
 # cp /lzdata/runzezhang/Geant4Simulaions/g411_TN/TN_source_AmLi_LZ.mac /lzdata/runzezhang/result/TN_sims_D/chunked_root_files_pn_1E7_outside_lead_gamma/
 # change the mac name and chunk folder to save the macro configuration
 class ReadRoot:
-    def __init__(self, doped = False, source ="Cs", parallel_pattern=None):
+    def __init__(self, doped = False, source ="Cs", parallel_pattern=None, temperature=119.6):
         # parallel_pattern: glob of the parallel files inside base_path, e.g. "dmx_Cs_1e7_*.root".
         # None keeps the old behaviour: one file, self.filepath.
-        self.base_path = f"/lzdata/runzezhang/result/GR_sims/gamma/{source}/run_119.6K_nd/"
+        self.base_path = "/lzdata/runzezhang/result/GR_sims/"
+        if parallel_pattern is not None:
+            # parallel files and their chunked folder live in the run folder: run_119.6K_nd (non-doped) or run_119.6K_dp (doped)
+            self.base_path = f"/lzdata/runzezhang/result/GR_sims/gamma/{source}/run_{temperature}K_{'dp' if doped else 'nd'}/"
         self.plot_path = f'/lzdata/runzezhang/result/GR_sims/plot/'
 
         # self.base_path = "/lzdata/runzezhang/result/TN_box/"
@@ -37,8 +40,8 @@ class ReadRoot:
         # self.signal_path = self.base_path + self.signal
         self.doped = doped
         self.source = source
-        # self.filepath = self.base_path + f"dmx_{self.source}_5E6_ER.root"
-        self.filepath = self.base_path + f"dmx_gray_{self.source}_1e7.root"
+        self.filepath = self.base_path + f"dmx_{self.source}_5E6_ER.root"
+        # self.filepath = self.base_path + f"dmx_gray_{self.source}_1e7.root"
         # self.filepath = self.base_path + "dmx_AmLi.root" # test
         self.parallel = parallel_pattern is not None
         if self.parallel:

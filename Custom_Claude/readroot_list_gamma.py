@@ -149,7 +149,7 @@ class RestructureRoot():
         # uproot.writing._dask_write.dask_write(self.df, self.reconstruct_filepath/)
 
 class ReadRoot():
-    def __init__(self, doped=False, source ="Cs", parallel=False, num_chunks=None):
+    def __init__(self, doped=False, source ="Cs", parallel=False, num_chunks=None, temperature=119.6):
         # parallel=True: read the chunks that chunk_root_format.py made from the parallel files
         # num_chunks: process chunks 1..num_chunks (e.g. 80 = 8 files x 10); None processes chunk 1 only, as before
         self.doped = doped
@@ -161,7 +161,8 @@ class ReadRoot():
             self.base_path2 = f"/lzdata/runzezhang/result/GR_sims/chunked_root_files_{self.source}_1E8_shell/"
         if parallel:
             mode = "shell" if self.doped else "ER"
-            self.base_path = f"/lzdata/runzezhang/result/GR_sims/chunked_root_files_{self.source}_parallel_{mode}/"
+            run_path = f"/lzdata/runzezhang/result/GR_sims/gamma/{self.source}/run_{temperature}K_{'dp' if self.doped else 'nd'}/"
+            self.base_path = run_path + f"chunked_root_files_{self.source}_parallel_{mode}/"
             self.base_path2 = self.base_path
 
         # self.base_path = "/lzdata/runzezhang/result/GR_sims/chunked_root_files_Ba_1E6_normal/"
@@ -1265,9 +1266,9 @@ class ReadRoot():
 if __name__ =="__main__":
     # ReR = RestructureRoot()
     # RR = ReadRoot(doped=True, source="Cs")
-    RR= ReadRoot(doped=False, source="Cs")
+    # RR= ReadRoot(doped=False, source="Cs")
     # parallel files after chunk_root_format.py (8 files x 10 chunks):
-    # RR = ReadRoot(doped=False, source="Cs", parallel=True, num_chunks=80)
+    RR = ReadRoot(doped=False, source="cs137", parallel=True, num_chunks=80)
     # test_write()
 
     # find corrupted file entries
