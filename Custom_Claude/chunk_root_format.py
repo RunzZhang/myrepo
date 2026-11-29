@@ -3,12 +3,11 @@ import pandas as pd
 import numpy as np
 import os, time, glob, re
 
-# Parallel runs: every parallel Geant4 file restarts its event numbers at 0, so before splitting
-# each file gets a globally unique event number:
+# Parallel runs: every parallel Geant4 file restarts its event numbers at 0, so the files are read one
+# after another and each continues the numbering of the previous one, as one long Geant4 run would:
 #     Event_local = event number inside its own parallel file (0 entries forward-filled)
 #     Run         = index of the parallel file (1, 2, ...)
-#     Event       = Run * EVENT_OFFSET + Event_local
-EVENT_OFFSET = 10**8  # larger than the events in any one file; keep the same in readroot_list_gamma.py
+#     Event       = Event_local + (last Event_local of all previous files + 1)
 
 # cp /lzdata/runzezhang/Geant4Simulaions/g411_TN/TN_source_AmLi_LZ.mac /lzdata/runzezhang/result/TN_sims_D/chunked_root_files_pn_1E7_outside_lead_gamma/
 # change the mac name and chunk folder to save the macro configuration
@@ -82,11 +81,18 @@ class ReadRoot:
         os.makedirs(output_dir, exist_ok=True)
 
         chunk_num = start_chunk_cum
+        event_start = 0.0  # first global event number of the next file
         events_per_file = []
         for run, filepath in enumerate(self.filepaths, start=1):
-            chunk_num, n_events = self.chunk_one_file(filepath, run, chunk_num, nums_chunk_per_file, output_dir)
-            events_per_file.append({"Run": run, "File": os.path.basename(filepath), "Events": n_events,
+            chunk_num, last_local, n_entries = self.chunk_one_file(filepath, run, chunk_num, nums_chunk_per_file,
+                                                                  output_dir, event_start)
+            # events are numbered 0..N-1 in each file, so the file simulated last_local + 1 events
+            # (a few too few if the very last events of the file left no entries in the tree)
+            events_per_file.append({"Run": run, "File": os.path.basename(filepath),
+                                    "First event": event_start, "Last event": event_start + last_local,
+                                    "Events": last_local + 1, "Events with entries": n_entries,
                                     "Last chunk": chunk_num})
+            event_start += last_local + 1
 
         if self.parallel:
             # total simulated events for the normalisation in SN_plot_both.py
@@ -96,7 +102,8 @@ class ReadRoot:
                   "total events", sum(r["Events"] for r in events_per_file))
         print(f"\nFinished chunking into {chunk_num - start_chunk_cum} files (last chunk number {chunk_num}) in {output_dir}.")
 
-    def chunk_one_file(self, filepath, run, chunk_num, nums_chunk_per_file, output_dir):
+    def chunk_one_file(self, filepath, run, chunk_num, nums_chunk_per_file, output_dir, event_start=0.0):
+        # event_start: global number of event 0 of this file (0 for the first file)
         print(f"\nrun {run}: {filepath}")
         with uproot.open(filepath) as file:
 
@@ -142,8 +149,8 @@ class ReadRoot:
                 carry = float(local.iloc[-1])
                 arrays["Event_local"] = local
                 arrays["Run"] = np.int32(run)
-                # single-file mode keeps the plain Geant4 numbers, as before
-                arrays["Event"] = (run * float(EVENT_OFFSET) if self.parallel else 0.0) + local
+                # continue the numbering of the previous files (event_start = 0 for the first / single file)
+                arrays["Event"] = event_start + local
 
                 # keep whole events in one chunk: the last event of this step may continue in the next one
                 if leftover is not None:
@@ -165,7 +172,7 @@ class ReadRoot:
                 # Convert the pandas DataFrame to a dictionary of NumPy arrays
                 # This is the format uproot.recreate expects for TTree branches
                 data_to_write = {col: arrays[col].values for col in self.selected_columns + ["Event_local", "Run"]}
-                data_to_write["Event"] = arrays["Event"].to_numpy(dtype=np.float64)  # global numbers exceed int32
+                data_to_write["Event"] = arrays["Event"].to_numpy(dtype=np.float64)
 
                 try:
                     with uproot.recreate(output_filename, compression=uproot.LZ4(level=4)) as output_file:
@@ -176,8 +183,8 @@ class ReadRoot:
 
                 time.sleep(1)
 
-        print(f"run {run}: {n_events} events")
-        return chunk_num, n_events
+        print(f"run {run}: events {event_start:.0f} to {event_start + carry:.0f}, {n_events} with entries")
+        return chunk_num, carry, n_events
 
 
 # Example usage:
