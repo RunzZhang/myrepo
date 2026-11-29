@@ -26,8 +26,11 @@ class SN():
         # self.base_path = "/lzdata/runzezhang/result/GR_sims/chunked_root_files_Ba_ar_1E6_phot/"
         # self.base_path2 = "/lzdata/runzezhang/result/GR_sims/chunked_root_files_Ba_ar_1E6_phot/"
 
-        self.base_path = f"/lzdata/runzezhang/result/GR_sims/chunked_root_files_{self.source}_5E6_ER/"
-        self.base_path2 = f"/lzdata/runzezhang/result/GR_sims/chunked_root_files_{self.source}_5E6_ER/"
+        # self.base_path = f"/lzdata/runzezhang/result/GR_sims/chunked_root_files_{self.source}_5E6_ER/"
+        # self.base_path2 = f"/lzdata/runzezhang/result/GR_sims/chunked_root_files_{self.source}_5E6_ER/"
+
+        self.base_path = f"/lzdata/runzezhang/result/GR_sims/chunked_root_files_{self.source}_5E6_ER_new_jar/"
+        self.base_path2 = f"/lzdata/runzezhang/result/GR_sims/chunked_root_files_{self.source}_5E6_ER_new_jar/"
         if self.doped:
             self.base_path =  self.doped_path
 

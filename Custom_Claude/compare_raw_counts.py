@@ -9,7 +9,7 @@ Usage (on the Linux machine):
 e.g.
     python compare_raw_counts.py \
         "/lzdata/runzezhang/result/GR_sims/gamma/cs137/run_119.6K_nd/gamma_p*.root" \
-        /lzdata/runzezhang/result/GR_sims/dmx_Cs_5E6_ER.root
+        /lzdata/runzezhang/result/GR_sims/dmx_Cs_5E6_ER_new_jar.root
 """
 import glob
 import sys
