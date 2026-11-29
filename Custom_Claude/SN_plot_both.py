@@ -36,6 +36,7 @@ class SN():
             self.base_path =  self.doped_path
 
         self.parallel = parallel
+        self.out_tag = "_parallel" if self.parallel else ""  # added to every output file name (pdf, txt, pkl)
         self.info_prefix = "Cs"      # old part files were always named Cs_gamma_..., keep that for old runs
         self.pkl_tag = "5E6_ERv2"    # old output name read by Wrapup_analysis_v4
         self.pkl_path = "/lzdata/runzezhang/result/GR_sims/"
@@ -210,7 +211,7 @@ class SN():
             # self.gamma_rejection_rate_vs_Setiz()
 
 
-            self.find_boundary(plot=True)
+            # self.find_boundary(plot=True)
             # self.find_boundary()
             self.write_sims_results()
             # self.write_sims_results_thesis()
@@ -237,7 +238,7 @@ class SN():
         ax.set_xlabel("Gamma Energy/keV")
         ax.set_ylabel("Counts")
         ax.set_yscale("log")
-        plt.savefig(self.plot_path + f"{self.source}_init_spectrum.pdf")
+        plt.savefig(self.plot_path + f"{self.source}_init_spectrum{self.out_tag}.pdf")
 
     def read_positions(self):
         max_multi_num = self.merged_df["Multiplicity"].max()
@@ -265,7 +266,7 @@ class SN():
         ax.set_ylabel("Z [mm]")
         cbar = plt.colorbar(sc, ax=ax)
         cbar.set_label("Scatter Order")
-        plt.savefig(self.plot_path+"Co_1E5_position.pdf")
+        plt.savefig(self.plot_path+f"Co_1E5_position{self.out_tag}.pdf")
 
     def read_positions_zslice(self):
         z_slice = self.merged_df[(self.merged_df["Z/mm"]>=450)&(self.merged_df["Z/mm"]<=550)]
@@ -282,7 +283,7 @@ class SN():
 
         cbar = plt.colorbar(sc[3], ax=ax)
         cbar.set_label("Counts(log)")
-        plt.savefig(self.plot_path + "Co_1E5_zslice_position_density.pdf")
+        plt.savefig(self.plot_path + f"Co_1E5_zslice_position_density{self.out_tag}.pdf")
 
     def read_positions_2d_hist(self):
         max_multi_num = self.merged_df["Multiplicity"].max()
@@ -309,7 +310,7 @@ class SN():
         ax.set_ylim(-100,800)
         cbar = plt.colorbar(sc[3], ax=ax)
         cbar.set_label("Counts(log)")
-        plt.savefig(self.plot_path+"Co_1E5_position_density.pdf")
+        plt.savefig(self.plot_path+f"Co_1E5_position_density{self.out_tag}.pdf")
 
 
     def read_multiplicity(self):
@@ -322,7 +323,7 @@ class SN():
 
         ax.set_xlabel("Multiplicity")
         ax.set_ylabel("Probability")
-        plt.savefig(self.plot_path+"Co_1E7_multi.pdf")
+        plt.savefig(self.plot_path+f"Co_1E7_multi{self.out_tag}.pdf")
     def read_ER_Ar_doped(self):
         # per energy deposition
         # the sum is per event
@@ -343,7 +344,7 @@ class SN():
         ax[0].set_title(f"{self.source} source")
 
 
-        plt.savefig(self.plot_path + f"{self.source}_1E6_ar_photo.pdf")
+        plt.savefig(self.plot_path + f"{self.source}_1E6_ar_photo{self.out_tag}.pdf")
 
     def read_Ar_multiplicity(self):
         multiplicity = self.merged_df[self.merged_df["Volume"]=="LAr_phys"].groupby("Event")["Multiplicity"].max()
@@ -355,7 +356,7 @@ class SN():
 
         ax.set_xlabel("Argon Multiplicity")
         ax.set_ylabel("Probability")
-        plt.savefig(self.plot_path + "Co_1E7_argon_multi.pdf")
+        plt.savefig(self.plot_path + f"Co_1E7_argon_multi{self.out_tag}.pdf")
     def read_ER_Ar_CF(self):
         # per energy deposition
         # the sum is per event
@@ -382,7 +383,7 @@ class SN():
         ax[2].set_xlabel("ER/keV per event")
         ax[2].set_ylabel("Counts")
 
-        plt.savefig(self.plot_path + "Co_1E5_ER_all.pdf")
+        plt.savefig(self.plot_path + f"Co_1E5_ER_all{self.out_tag}.pdf")
     def read_ER_Ar_pho_per_deposit_rate(self):
         # per energy deposition and total
         # MHz
@@ -409,7 +410,7 @@ class SN():
         # ax[0].grid(which="major", linestyle="-", linewidth=0.8, alpha=0.7)
         # ax[0].grid(which="minor", linestyle=":", linewidth=0.5, alpha=0.4)
 
-        plt.savefig(self.plot_path + f"{self.source}_5E6_ER_perdepostion_photo.pdf")
+        plt.savefig(self.plot_path + f"{self.source}_5E6_ER_perdepostion_photo{self.out_tag}.pdf")
 
     def read_ER_Ar_CF_per_deposit_rate(self):
         # per energy deposition and total
@@ -492,7 +493,7 @@ class SN():
         # ax[2].grid(which="major", linestyle="-", linewidth=0.8, alpha=0.7)
         # ax[2].grid(which="minor", linestyle=":", linewidth=0.5, alpha=0.4)
 
-        plt.savefig(self.plot_path + f"{self.source}_5E6_all_photo.pdf")
+        plt.savefig(self.plot_path + f"{self.source}_5E6_all_photo{self.out_tag}.pdf")
 
 
     def read_ER_Ar_CF_per_deposit_rate_cumulative(self):
@@ -570,7 +571,7 @@ class SN():
         # ax[2].grid(which="major", linestyle="-", linewidth=0.8, alpha=0.7)
         # ax[2].grid(which="minor", linestyle=":", linewidth=0.5, alpha=0.4)
 
-        plt.savefig(self.plot_path + f"{self.source}_1E7_ER_perdepostion_cumulative.pdf")
+        plt.savefig(self.plot_path + f"{self.source}_1E7_ER_perdepostion_cumulative{self.out_tag}.pdf")
 
     def gamma_rejection_rate_vs_Setiz(self):
         # rate factor in mHz
@@ -718,7 +719,7 @@ class SN():
             df = pd.DataFrame(output_dict)
 
 
-            save_path = os.path.join(self.plot_path, expfile_name + "_output.txt")
+            save_path = os.path.join(self.plot_path, expfile_name + self.out_tag + "_output.txt")
             df.to_csv(save_path, index=False)
             print("save to path", save_path)
 
@@ -920,7 +921,7 @@ class SN():
             print(df["Exp Rate [mHz]"])
             print(df["Bkg Rate [mHz]"])
             print(df["Clean Rate [mHz]"])
-            save_path = os.path.join(self.plot_path, expfile_name + "_output.txt")
+            save_path = os.path.join(self.plot_path, expfile_name + self.out_tag + "_output.txt")
             df.to_csv(save_path, index=False)
         # check the shape of two array
         fig, ax = plt.subplots(1, 2, figsize=(10, 4))
@@ -944,7 +945,7 @@ class SN():
             print(hist_array[0][1][k])
         # ax[1].set_yscale("log")
         print(hist_array[0][1][1] - hist_array[0][1][0], "keV width")
-        plt.savefig(self.plot_path + "Co_cumulative_counts_function.pdf")
+        plt.savefig(self.plot_path + f"Co_cumulative_counts_function{self.out_tag}.pdf")
 
     def write_sims_results_thesis(self, plot=True):
         # rate factor in mHz
@@ -1077,7 +1078,7 @@ class SN():
             ax[1, 3].set_xlim(0, 1000)
             ax[1, 3].set_yscale("log")
 
-            plt.savefig(self.plot_path + f"{self.source}{self.volume}_output_spectrum_thesis.pdf")
+            plt.savefig(self.plot_path + f"{self.source}{self.volume}_output_spectrum_thesis{self.out_tag}.pdf")
 
     def find_boundary(self,plot=False):
         volume_condition_primary_origin = (self.merged_df_primary["X_post/mm"] ** 2 + self.merged_df_primary[
@@ -1190,7 +1191,7 @@ class SN():
 
             plt.tight_layout()
             # plt.show()
-            plt.savefig(self.plot_path+"boundary_finder.pdf")
+            plt.savefig(self.plot_path+f"boundary_finder{self.out_tag}.pdf")
 
 
 
@@ -1357,8 +1358,8 @@ class SN():
             ax[1, 3].set_title("CDF Per Energy Deposit All")
             ax[1, 3].set_xlim(0, max_gamma_int)
             ax[1, 3].set_yscale("log")
-
-            plt.savefig(self.plot_path + f"{self.source}{self.volume}_output_spectrum.pdf")
+            plt.show()
+            # plt.savefig(self.plot_path + f"{self.source}{self.volume}_output_spectrum{self.out_tag}.pdf")
 
     def write_doped_sims_results(self):
         # rate factor in mHz
@@ -1390,7 +1391,7 @@ class SN():
 
         output_list = [Rate_factor ,hist_array, cumulative_threshold_per_scatter_array[0], cumulative_threshold_array[0]]
         # output form, rate facotr to mHz, enenrgy edges, counts above the bin edge, counts* counts above the bin edge
-        with open("/lzdata/runzezhang/result/GR_sims/Ba_doped_output.pkl", "wb") as f:
+        with open(f"/lzdata/runzezhang/result/GR_sims/Ba_doped_output{self.out_tag}.pkl", "wb") as f:
             pickle.dump(output_list, f)
 
     
@@ -1476,7 +1477,7 @@ class SN():
             plt.legend()
             # plt.grid(True, alpha=0.3)
             # plt.yscale('log', nonpositive='clip')  # Toggle off if you prefer a linear scale layout
-            plt.savefig(self.plot_path +f"{self.source}{self.volume}_doped_energy_dep.pdf")
+            plt.savefig(self.plot_path +f"{self.source}{self.volume}_doped_energy_dep{self.out_tag}.pdf")
             print('bin_width_kev', bin_width_kev)
 
         # ------------------------------------------------------------------
@@ -1518,7 +1519,7 @@ class SN():
             # plt.axvline(x=34.56, color='r', linestyle=':', alpha=0.7, label='Expected Xe K-edge (~34.56 keV)')
             plt.legend()
             plt.yscale("log")
-            plt.savefig(self.plot_path+f"{self.source}{self.volume}_binding_energy_xe.pdf")
+            plt.savefig(self.plot_path+f"{self.source}{self.volume}_binding_energy_xe{self.out_tag}.pdf")
             print("BInding energy unique",valid_be_df["Binding_Energy/keV"].unique() )
 
 
@@ -1593,7 +1594,7 @@ class SN():
         # ax[0].grid(which="minor", linestyle=":", linewidth=0.5, alpha=0.4)
 
 
-        plt.savefig(self.plot_path + "Co_1E5_CF4_ER_perdepostion_cumulative_coldrate.pdf")
+        plt.savefig(self.plot_path + f"Co_1E5_CF4_ER_perdepostion_cumulative_coldrate{self.out_tag}.pdf")
     def read_ER_Ar_CF_1d_sum_rate(self):
         # calcualte sum of ER classified in Ar and CF4 per event
         # and sum rate is over both volume in Ar and CF4
@@ -1641,7 +1642,7 @@ class SN():
 
 
 
-        plt.savefig(self.plot_path + "Co_1E5_ER_coldrate.pdf")
+        plt.savefig(self.plot_path + f"Co_1E5_ER_coldrate{self.out_tag}.pdf")
     def read_ER_Ar_CF_1d_sum_counts(self):
         # calcualte sum counts of ER classified in Ar and CF4 per event
         # and sum rate is over both volume in Ar and CF4
@@ -1686,7 +1687,7 @@ class SN():
 
 
 
-        plt.savefig(self.plot_path + "Co_1E5_ER_counts.pdf")
+        plt.savefig(self.plot_path + f"Co_1E5_ER_counts{self.out_tag}.pdf")
 
     def read_ER_Ar_CF_1d_sum_rate_cummulative(self):
         # calcualte sum of ER classified in Ar and CF4 per event
@@ -1742,7 +1743,7 @@ class SN():
 
 
 
-        plt.savefig(self.plot_path + "Co_1E5_ER_coldrate_cumulative.pdf")
+        plt.savefig(self.plot_path + f"Co_1E5_ER_coldrate_cumulative{self.out_tag}.pdf")
 
     def read_ER_Ar_CF_2d_sum(self):
         # calcualte sum of ER classified in Ar and CF4 per event
@@ -1767,7 +1768,7 @@ class SN():
         # ax.set_ylim(-100, 800)
         cbar = plt.colorbar(sc[3], ax=ax)
         cbar.set_label("Counts(log)")
-        plt.savefig(self.plot_path + "Co_1E5_ER_density.pdf")
+        plt.savefig(self.plot_path + f"Co_1E5_ER_density{self.out_tag}.pdf")
 
 
 
