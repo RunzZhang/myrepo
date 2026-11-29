@@ -254,7 +254,9 @@ class ReadRoot():
                 self.file = uproot.open(self.filepath_backup)["tree"]
                 print("read old files")
             except:
-                print("no corrret file")
+                # stop here: carrying on would re-process the previous chunk's file
+                # and write a duplicate part CSV
+                raise FileNotFoundError(f"chunk {i}: neither {self.filepath} nor {self.filepath_backup} exists")
 
 
         print("columns: ", self.file.keys())
@@ -1268,7 +1270,7 @@ if __name__ =="__main__":
     # RR = ReadRoot(doped=True, source="Cs")
     # RR= ReadRoot(doped=False, source="Cs")
     # parallel files after chunk_root_format.py (8 files x 10 chunks):
-    RR = ReadRoot(doped=False, source="cs137", parallel=True, num_chunks=40)
+    RR = ReadRoot(doped=False, source="cs137", parallel=True, num_chunks=35)
     # test_write()
 
     # find corrupted file entries
