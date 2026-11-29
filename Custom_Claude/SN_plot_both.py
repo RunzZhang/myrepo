@@ -213,7 +213,8 @@ class SN():
 
             # self.find_boundary(plot=True)
             # self.find_boundary()
-            self.write_sims_results()
+            # self.write_sims_results()
+            self.write_sims_results(plot=True)
             # self.write_sims_results_thesis()
 
 
