@@ -2483,9 +2483,9 @@ class integrated_analysis():
         # print Q vs per keV and Eion per interaction
 
         if radi_source == "Cs":
-            rate_factor = 4
+            rate_factor = 1
         elif radi_source == "Co":
-            rate_factor = 1 / 4
+            rate_factor = 1
         else:
             rate_factor = 1
         self.fitting_list = []
@@ -2922,7 +2922,7 @@ class integrated_analysis():
             handles=all_handles,
             labels=all_labels,
             handler_map={tuple: HandlerTuple(ndivide=None)},
-            loc='upper right',
+            loc='bottom left',
             fontsize=16,
             frameon=False,
             borderaxespad=0,
@@ -2937,11 +2937,11 @@ class integrated_analysis():
 
         # compare to Drexel
         plt.tight_layout()
-        # plt.show()
-        if rate_cut==False:
-            plt.savefig(self.plot_path + f"gamma_rejection{self.volume_option}_{radi_source}_PSN_v3.pdf")
-        else:
-            plt.savefig(self.plot_path + f"gamma_rejection{self.volume_option}_{radi_source}_PSN_ratecut_v3.pdf")
+        plt.show()
+        # if rate_cut==False:
+        #     plt.savefig(self.plot_path + f"gamma_rejection{self.volume_option}_{radi_source}_PSN_v3.pdf")
+        # else:
+        #     plt.savefig(self.plot_path + f"gamma_rejection{self.volume_option}_{radi_source}_PSN_ratecut_v3.pdf")
         # if rate_cut==False:
         #     plt.savefig(self.plot_path + f"gamma_rejection{self.volume_option}_{radi_source}_PSN_v2.png")
         # else:
