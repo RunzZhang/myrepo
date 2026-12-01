@@ -1560,7 +1560,7 @@ class SN():
 
         cumulative_threshold_array[0] = np.array(
             [sum(energy_deposit_list[i:]) for i in range(len(energy_deposit_list))])
-        print("total count* energy Ba", cumulative_threshold_per_scatter_array[0][0],
+        print("total count* energy", cumulative_threshold_per_scatter_array[0][0],
               cumulative_threshold_per_scatter_array[0][0] / cumulative_threshold_array[0][0])
         Rate_factor = self.gamma_rate * 1000 / (self.G4_events_gamma)
         output_list = [Rate_factor, hist_array, cumulative_threshold_per_scatter_array[0],
