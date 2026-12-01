@@ -953,7 +953,7 @@ class SN():
 
     def print_event_numbers(self, df, name):
         # total simulated events (used in Rate_factor) and the event numbers seen in the parts
-        print(f"[{name}] total G4 events for normalisation: {self.G4_events_gamma:.6g}")
+        # print(f"[{name}] total G4 events for normalisation: {self.G4_events_gamma:.6g}")
         if "Event" in df.columns and len(df) > 0:
             print(f"[{name}] rows {len(df)}, events with entries {df['Event'].nunique()}, max Event {df['Event'].max():.10g}")
         if "Run" in df.columns and "Event_local" in df.columns:
