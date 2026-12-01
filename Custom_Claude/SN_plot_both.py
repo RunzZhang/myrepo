@@ -5,7 +5,7 @@ import numpy as np
 import os
 import pickle
 class SN():
-    def __init__(self,doped= False, source="Cs", volume = "", parallel=False, num_chunks=53, G4_events_gamma=None, temperature=119.6):
+    def __init__(self,doped= False, source="Cs", volume = "", parallel=False, num_chunks=100, G4_events_gamma=None, temperature=119.6):
         # parallel=True: read the parts made from the chunks of chunk_root_format.py (parallel files)
         # num_chunks: parts 1..num_chunks are read (53 = the old range(1, 54))
         # G4_events_gamma: total simulated events; None = 5E6 as before, or for parallel=True the
@@ -1837,10 +1837,11 @@ if __name__=="__main__":
     # sn = SN(doped=True, source="Cs", volume="dome")
     # sn = SN(doped=False, source="Cs", volume="bulk")
     # sn = SN(doped=False, source="Cs", volume="dome")
+    sn = SN(doped=True, source="Cs", volume="")
     # parallel files (8 files x 10 chunks):
     # sn = SN(doped=False, source="cs137", volume="bulk", parallel=True, num_chunks=40)
     # sn = SN(doped=False, source="cs137", volume="", parallel=True, num_chunks=40)
-    sn = SN(doped=True, source="cs137", volume="", parallel=True, num_chunks=40)
+    # sn = SN(doped=True, source="cs137", volume="", parallel=True, num_chunks=40)
     #
     # sn = SN(doped=True, source="Co", volume="bulk")
     # sn = SN(doped=True, source="Co", volume="dome")
