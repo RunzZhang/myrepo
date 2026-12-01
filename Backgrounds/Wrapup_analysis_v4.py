@@ -2922,7 +2922,7 @@ class integrated_analysis():
             handles=all_handles,
             labels=all_labels,
             handler_map={tuple: HandlerTuple(ndivide=None)},
-            loc='lower left',
+            loc='bottom left',
             fontsize=16,
             frameon=False,
             borderaxespad=0,
