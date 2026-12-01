@@ -5,7 +5,7 @@ import numpy as np
 import os
 import pickle
 class SN():
-    def __init__(self,doped= False, source="Cs", volume = "", parallel=False, num_chunks=100, G4_events_gamma=None, temperature=119.6):
+    def __init__(self,doped= False, source="Cs", volume = "", parallel=False, num_chunks=120, G4_events_gamma=None, temperature=119.6):
         # parallel=True: read the parts made from the chunks of chunk_root_format.py (parallel files)
         # num_chunks: parts 1..num_chunks are read (53 = the old range(1, 54))
         # G4_events_gamma: total simulated events; None = 5E6 as before, or for parallel=True the
@@ -101,8 +101,7 @@ class SN():
                 print(e)
                 continue
         # self.main_body(1)
-        print(f"{loaded} parts loaded (num_chunks = {num_chunks}); G4 events for normalisation = "
-              f"{self.G4_events_total:.6g}. The parts must cover all chunks, or the rate is too low.")
+
         self.combine_df()
         self.data_analysis()
 
