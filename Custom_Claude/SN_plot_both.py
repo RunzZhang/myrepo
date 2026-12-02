@@ -1339,9 +1339,9 @@ class SN():
             fig.colorbar(im2, ax=axes[1], label="Counts per bin")
 
             plt.tight_layout()
-            # plt.show()
+            plt.show()
             tag = "_K" if k_shell_only else ""
-            plt.savefig(self.plot_path + f"boundary_finder_xenon{tag}{self.out_tag}.pdf")
+            # plt.savefig(self.plot_path + f"boundary_finder_xenon{tag}{self.out_tag}.pdf")
         return xe
 
 
