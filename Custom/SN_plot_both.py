@@ -916,10 +916,28 @@ class SN():
         plt.savefig(self.plot_path + "Co_cumulative_counts_function.pdf")
 
     def write_sims_results_thesis(self, plot=True):
+        # get the volume cut (same as write_doped_sims_results_v2)
+        if self.volume=="":
+            volume_condition_primary = True
+            volume_condition_all = True
+        elif self.volume =="bulk":
+            volume_condition_primary = (self.merged_df_primary["X_post/mm"]**2+self.merged_df_primary["Y_post/mm"]**2 <= 12100)&(self.merged_df_primary["Z_post/mm"].between(422, 422+170))
+            volume_condition_all = (self.merged_df_all["X_post/mm"]**2+self.merged_df_all["Y_post/mm"]**2 <= 12100)&(self.merged_df_all["Z_post/mm"].between(422, 422+170))
+
+        elif self.volume=="dome":
+            volume_condition_primary = (
+                        self.merged_df_primary["Z_post/mm"] >= 422+ 170)
+            volume_condition_all = (
+                        self.merged_df_all["Z_post/mm"] >= 422+ 170)
+
+        else:
+            volume_condition_primary = True
+            volume_condition_all = True
+
         # rate factor in mHz
 
         Rate_factor = self.gamma_rate * 1000 / (self.G4_events_gamma)
-        ER_Ar_primary = self.merged_df_primary[self.merged_df_primary["Volume"] == "LAr_phys"][
+        ER_Ar_primary = self.merged_df_primary[(self.merged_df_primary["Volume"] == "LAr_phys")&volume_condition_primary][
                             "ER_near/eV"] / 1000  # in keV
 
         hist_array_primary = [None]
@@ -947,7 +965,7 @@ class SN():
         print("total count* energy Co", cumulative_threshold_per_scatter_array_primary[0][0],
               cumulative_threshold_per_scatter_array_primary[0][0] / cumulative_threshold_array_primary[0][0])
 
-        ER_Ar_all = self.merged_df_all[self.merged_df_all["Volume"] == "LAr_phys"][
+        ER_Ar_all = self.merged_df_all[(self.merged_df_all["Volume"] == "LAr_phys")&volume_condition_all][
                         "ER_near/eV"] / 1000  # in keV
 
         hist_array_all = [None]
@@ -1330,10 +1348,24 @@ class SN():
             plt.savefig(self.plot_path + f"{self.source}{self.volume}_output_spectrum.pdf")
 
     def write_doped_sims_results(self):
+        df = self.merged_df_phot
+        # get the volume cut (same as write_doped_sims_results_v2)
+        if self.volume=="":
+            volume_condition = True
+        elif self.volume =="bulk":
+            volume_condition = (df["X_post/mm"]**2+df["Y_post/mm"]**2 <= 12100)&(df["Z_post/mm"].between(422, 422+170))
+
+        elif self.volume=="dome":
+            volume_condition = (
+                        df["Z_post/mm"] >= 422+ 170)
+
+        else:
+            volume_condition = True
+
         # rate factor in mHz
 
         Rate_factor = self.gamma_rate * 1000 / (self.G4_events_gamma)
-        ER_Ar = self.merged_df_phot[self.merged_df_phot["Volume"] == "LAr_phys"]["PreKinetic/MeV"] * 1000  # in keV
+        ER_Ar = df[(df["Volume"] == "LAr_phys")&volume_condition]["PreKinetic/MeV"] * 1000  # in keV
 
         hist_array = [None]
         # hist_array[0] = np.histogram(ER_Ar, bins=100, range=(0, 1200))
@@ -1781,11 +1813,11 @@ class test_csv():
 
 
 if __name__=="__main__":
-    sn = SN(doped=False, source="Cs", volume="")
+    # sn = SN(doped=False, source="Cs", volume="")
 
-    # sn = SN(doped=True, source="Cs", volume="bulk")
+    sn = SN(doped=True, source="Cs", volume="bulk")
     # sn = SN(doped=True, source="Cs", volume="dome")
-    # sn = SN(doped=False, source="Cs", volume="bulk")
+    sn = SN(doped=False, source="Cs", volume="bulk")
     # sn = SN(doped=False, source="Cs", volume="dome")
     #
     # sn = SN(doped=True, source="Co", volume="bulk")
