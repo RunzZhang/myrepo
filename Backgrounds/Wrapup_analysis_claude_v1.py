@@ -2974,7 +2974,9 @@ class integrated_analysis():
 
     def gamma_rejection_plot_PSN_v4(self, rate_cut=False, radi_source="Cs", plot_fitting=True):
         # v4 = v3 with: a light border around the legend (top right, smaller font, compact),
-        # the last SBC upper limit drawn down to the bottom of the plot, inward ticks and serif fonts
+        # the last SBC upper limit drawn down to the bottom of the plot, upper limits shown as a
+        # square with a plain downward line (no arrowhead), a bold purple "SBC Data" label centred
+        # above the legend box, inward ticks and serif fonts
         # print Q vs per keV and Eion per interaction
 
         if radi_source == "Cs":
@@ -3130,8 +3132,9 @@ class integrated_analysis():
         ax.errorbar(
             self.df_Cs_116_plot_uplimit["Seitz Threshold [keV]"],
             self.df_Cs_116_plot_uplimit["Rejection Rate KeV[/keV]"],
-            yerr=0.7 * self.df_Cs_116_plot_uplimit["Rejection Rate KeV[/keV]"],
-            uplims=True,
+            # upper limit: square + plain line downward (no arrowhead); lower error only
+            yerr=[0.7 * self.df_Cs_116_plot_uplimit["Rejection Rate KeV[/keV]"],
+                  0.0 * self.df_Cs_116_plot_uplimit["Rejection Rate KeV[/keV]"]],
             marker='s',  # 's' for square
             markersize=8,
             linestyle='none',
@@ -3142,8 +3145,9 @@ class integrated_analysis():
         ax.errorbar(
             self.df_Cs_119_plot_uplimit["Seitz Threshold [keV]"],
                 self.df_Cs_119_plot_uplimit["Rejection Rate KeV[/keV]"],
-            yerr=0.7 * self.df_Cs_119_plot_uplimit["Rejection Rate KeV[/keV]"],
-            uplims=True,
+            # upper limit: square + plain line downward (no arrowhead); lower error only
+            yerr=[0.7 * self.df_Cs_119_plot_uplimit["Rejection Rate KeV[/keV]"],
+                  0.0 * self.df_Cs_119_plot_uplimit["Rejection Rate KeV[/keV]"]],
             marker='s',  # 's' for square
             markersize=8,
             linestyle='none',
@@ -3166,9 +3170,9 @@ class integrated_analysis():
         ax.set_xlabel(r"Seitz threshold [keV]", fontsize=fs_label)
 
         # ax.set_xlim(0.50, 4.2)
-        ax.set_xlim(0.40, 3)
+        ax.set_xlim(0.50, 3)
         # ax.set_ylim(2e-11, 1e-4)
-        ax.set_ylim(5e-11, 4e-4)
+        ax.set_ylim(1e-11, 4e-4)
 
         # last SBC upper limit (highest Seitz threshold of both temperatures, among the points
         # visible in the plot): extend its line from the point down to the bottom of the plot
@@ -3446,11 +3450,14 @@ class integrated_analysis():
         sbc_exp_labels = existing_labels[-1:]
         all_handles = primary_exp_handles + sbc_custom_handles + sbc_exp_handles
         all_labels = primary_exp_labels + sbc_custom_labels +sbc_exp_labels
-        ax.legend(
+        # room above the legend box for the "SBC Data" label (fraction of the axes height)
+        legend_drop = 0.09
+        leg = ax.legend(
             handles=all_handles,
             labels=all_labels,
             handler_map={tuple: HandlerTuple(ndivide=None)},
             loc='upper right',
+            bbox_to_anchor=(1.0, 1.0 - legend_drop),
             fontsize=fs_legend,
             frameon=True,
             fancybox=False,
@@ -3473,6 +3480,16 @@ class integrated_analysis():
 
         # compare to Drexel
         plt.tight_layout()
+
+        # "SBC Data" label centred above the legend box. The box size is only known after the
+        # layout is final, so measure it now (in axes coordinates) and place the label from it.
+        fig.canvas.draw()
+        box = leg.get_window_extent().transformed(ax.transAxes.inverted())
+        legend_title_text = ax.text(
+            (box.x0 + box.x1) / 2, box.y1 + 0.01, "SBC Data",
+            transform=ax.transAxes, ha="center", va="bottom",
+            fontsize=18, fontweight="bold", color="purple", zorder=5)
+
         plt.show()
         plt.rcParams.update(rc_before)  # back to the style used by the other plots
         # if rate_cut==False:
