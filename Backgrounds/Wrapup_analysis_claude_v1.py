@@ -3099,9 +3099,9 @@ class integrated_analysis():
         # "SBC Data" label: position in axes coordinates (0, 0) = bottom left, (1, 1) = top right,
         # and which side of the text sits at that point. sbc_label_xy = None puts it centred
         # above the legend box instead.
-        sbc_label_xy = (0.97, 0.97)                 # top right
-        sbc_label_ha, sbc_label_va = "right", "top"
-        sbc_label_style = dict(fontsize=18, fontweight="bold", color="purple")
+        sbc_label_xy = (0.7, 0.8)                   # centre of the label
+        sbc_label_ha, sbc_label_va = "center", "center"
+        sbc_label_style = dict(fontsize=27, fontweight="bold", color="purple")
         fig, ax = plt.subplots(  figsize=(8, 6))
 
         # Plot Cs 116K ONCE on the left axis
