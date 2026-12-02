@@ -240,7 +240,7 @@ class SN():
 
             self.write_doped_sims_results_v2(self.merged_df_phot, bin_start_mev=0, bin_end_mev=0.4, bin_width_mev=0.0005, plot=True)
             # where the gammas are absorbed by xenon (positions in the LAr):
-            self.find_boundary_xenon()
+            # self.find_boundary_xenon()
             # self.find_boundary_xenon(k_shell_only=True)
 
             # photo process analysis
@@ -1945,8 +1945,8 @@ if __name__=="__main__":
     # sn = SN(doped=True, source="Cs", volume="")
     # parallel files (8 files x 10 chunks):
     # paths and the number of simulated events are set by hand in __init__ / read_files
-    # sn = SN(doped=False, source="cs137", volume="bulk", geometry="new")
-    # sn = SN(doped=False, source="cs137", volume="", geometry="new")
+    sn = SN(doped=False, source="cs137", volume="bulk", geometry="new")
+    sn = SN(doped=False, source="cs137", volume="", geometry="new")
     sn = SN(doped=True, source="cs137", volume="bulk", geometry="new")
     sn = SN(doped=True, source="cs137", volume="", geometry="new")
     #
