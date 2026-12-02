@@ -3153,7 +3153,7 @@ class integrated_analysis():
         # ax.set_xlim(0.50, 4.2)
         ax.set_xlim(0.40, 3)
         # ax.set_ylim(2e-11, 1e-4)
-        ax.set_ylim(2e-12, 2e-4)
+        ax.set_ylim(5e-13, 7e-5)
 
         # last SBC upper limit (highest Seitz threshold of both temperatures): extend its line
         # from the point down to the bottom of the plot
