@@ -3087,7 +3087,7 @@ class integrated_analysis():
         }
         rc_before = {k: plt.rcParams[k] for k in journal_rc}
         plt.rcParams.update(journal_rc)
-        fs_legend = 13   # legend font [pt]; axis labels are 16, tick labels 14
+        fs_legend = 14   # legend font [pt]; axis labels are 16, tick labels 14
         fig, ax = plt.subplots(  figsize=(8, 6))
 
         # Plot Cs 116K ONCE on the left axis
