@@ -2973,8 +2973,8 @@ class integrated_analysis():
         #     plt.savefig(self.plot_path + f"gamma_rejection{self.volume_option}_{radi_source}_PSN_ratecut_new_geo.png")
 
     def gamma_rejection_plot_PSN_v4(self, rate_cut=False, radi_source="Cs", plot_fitting=True):
-        # v4 = v3 with: a light border around the legend (top right), and the last SBC upper limit
-        # drawn down to the bottom of the plot
+        # v4 = v3 with: a light border around the legend (top right, smaller font, compact),
+        # the last SBC upper limit drawn down to the bottom of the plot, inward ticks and serif fonts
         # print Q vs per keV and Eion per interaction
 
         if radi_source == "Cs":
@@ -3076,6 +3076,18 @@ class integrated_analysis():
         SCALE_FACTOR = (ratio_119) ** (-1)  # Xenon Abs = Rate [/keV] * SCALE_FACTOR
 
         # Fix: changed subplots(1, 0) to subplots()
+        # journal style for this figure only (restored after plt.show()):
+        #   inward ticks, x ticks also on top (the right side is the secondary axis), serif text
+        #   with STIX math so C$_3$F$_8$ etc. match the text font of the paper
+        journal_rc = {
+            "xtick.direction": "in", "ytick.direction": "in", "xtick.top": True,
+            "font.family": "serif",
+            "font.serif": ["Times New Roman", "Times", "Nimbus Roman", "STIXGeneral", "DejaVu Serif"],
+            "mathtext.fontset": "stix",
+        }
+        rc_before = {k: plt.rcParams[k] for k in journal_rc}
+        plt.rcParams.update(journal_rc)
+        fs_legend = 13   # legend font [pt]; axis labels are 16, tick labels 14
         fig, ax = plt.subplots(  figsize=(8, 6))
 
         # Plot Cs 116K ONCE on the left axis
@@ -3153,7 +3165,7 @@ class integrated_analysis():
         # ax.set_xlim(0.50, 4.2)
         ax.set_xlim(0.40, 3)
         # ax.set_ylim(2e-11, 1e-4)
-        ax.set_ylim(5e-11, 2e-4)
+        ax.set_ylim(5e-11, 4e-4)
 
         # last SBC upper limit (highest Seitz threshold of both temperatures, among the points
         # visible in the plot): extend its line from the point down to the bottom of the plot
@@ -3436,13 +3448,17 @@ class integrated_analysis():
             labels=all_labels,
             handler_map={tuple: HandlerTuple(ndivide=None)},
             loc='upper right',
-            fontsize=16,
+            fontsize=fs_legend,
             frameon=True,
             fancybox=False,
             framealpha=0.9,
             facecolor="white",
             edgecolor="lightgray",
             borderaxespad=0.5,
+            borderpad=0.4,        # padding inside the box (default 0.4)
+            labelspacing=0.3,     # vertical gap between entries (default 0.5)
+            handlelength=1.5,     # length of the symbol/line (default 2.0)
+            handletextpad=0.4,    # gap between symbol and text (default 0.8)
             alignment="left"
         )
 
@@ -3455,6 +3471,7 @@ class integrated_analysis():
         # compare to Drexel
         plt.tight_layout()
         plt.show()
+        plt.rcParams.update(rc_before)  # back to the style used by the other plots
         # if rate_cut==False:
         #     plt.savefig(self.plot_path + f"gamma_rejection{self.volume_option}_{radi_source}_PSN_new_geo.pdf")
         # else:
