@@ -4,7 +4,16 @@ import csv
 import numpy as np
 import os
 import pickle
+from matplotlib.patches import Rectangle, Circle
 class SN():
+    # Bulk volume boundaries [mm] in G4 coordinates, used by region_cut() and draw_bulk_box()
+    #   bulk_r : radius of the bulk cylinder
+    #   bulk_z : (bottom, top) of the bulk; the dome is above the top, the bottom region below
+    REGIONS = {
+        "new": {"bulk_r": 110.0, "bulk_z": (396.42, 566.42)},   # CAD jars, 2026-11 update
+        "old": {"bulk_r": 110.0, "bulk_z": (422.0, 592.0)},     # 170 mm bulk starting at z = 422
+    }
+
     def __init__(self, doped=False, source="Cs", volume="", geometry="new", num_chunks=120):
         # problem no flexibity to Co/Barium/
         # volume:   "" (all LAr), "bulk", "dome" or "bottom"; boundaries in region_cut()
@@ -264,6 +273,7 @@ class SN():
         ax.plot([189.95,189.95, 0.8485], [0,663.22, 714.03], color="red")
         ax.plot([114.98,114.98, 0.75575], [0,587.01, 617.78], color="blue")
         ax.plot([99.01,99.01, 4.34], [0,366.49, 399.82], color="red")
+        self.draw_bulk_box(ax, x_axis="r", edgecolor="green")
 
         ax.set_xlabel("R [mm]")
         ax.set_ylabel("Z [mm]")
@@ -278,8 +288,8 @@ class SN():
         # self.cmap =  plt.cm.plasma
         sc = ax.hist2d(z_slice["X/mm"], z_slice["Y/mm"], bins=50,
                        cmap="plasma", norm="log", alpha=0.7)
-
-
+        self.draw_bulk_box(ax, x_axis="xy")
+        ax.set_aspect("equal")
 
         ax.set_xlabel("X [mm]")
         ax.set_ylabel("Y [mm]")
@@ -306,6 +316,7 @@ class SN():
         ax.plot([189.95,189.95, 0.8485], [0,663.22, 714.03], color="red")
         ax.plot([114.98,114.98, 0.75575], [0,587.01, 617.78], color="blue")
         ax.plot([99.01,99.01, 4.34], [0,366.49, 399.82], color="red")
+        self.draw_bulk_box(ax, x_axis="r", edgecolor="green")
 
         ax.set_xlabel("R [mm]")
         ax.set_ylabel("Z [mm]")
@@ -964,19 +975,41 @@ class SN():
         r2 = x ** 2 + y ** 2
         if self.volume == "":
             return pd.Series(True, index=df.index)
-        if self.geometry == "new":
-            cuts = {"dome": z > 566.42,
-                    "bulk": (z > 396.42) & (z <= 566.42) & (r2 < 110.0 ** 2),
-                    "bottom": z < 396.42}
-        elif self.geometry == "old":
-            cuts = {"dome": z >= 422 + 170,
-                    "bulk": (r2 <= 12100) & z.between(422, 422 + 170),
-                    "bottom": z < 422}
-        else:
+        if self.geometry not in self.REGIONS:
             raise ValueError(f"geometry must be 'new' or 'old', got '{self.geometry}'")
+        r_max = self.REGIONS[self.geometry]["bulk_r"]
+        z_lo, z_hi = self.REGIONS[self.geometry]["bulk_z"]
+        if self.geometry == "new":
+            cuts = {"dome": z > z_hi,
+                    "bulk": (z > z_lo) & (z <= z_hi) & (r2 < r_max ** 2),
+                    "bottom": z < z_lo}
+        else:  # old
+            cuts = {"dome": z >= z_hi,
+                    "bulk": (r2 <= r_max ** 2) & z.between(z_lo, z_hi),
+                    "bottom": z < z_lo}
         if self.volume not in cuts:
             raise ValueError(f"volume must be '', 'bulk', 'dome' or 'bottom', got '{self.volume}'")
         return cuts[self.volume]
+
+    def draw_bulk_box(self, ax, x_axis="r", **style):
+        # Outline the bulk volume (same boundaries as region_cut) on a position plot.
+        # x_axis = "r"  : R vs Z plot  -> rectangle 0..R_max, Z_low..Z_high
+        #          "r2" : R^2 vs Z plot -> rectangle 0..R_max^2, Z_low..Z_high
+        #          "xy" : X vs Y plot   -> circle of radius R_max around the axis
+        r_max = self.REGIONS[self.geometry]["bulk_r"]
+        z_lo, z_hi = self.REGIONS[self.geometry]["bulk_z"]
+        kw = dict(fill=False, edgecolor="red", linewidth=1.5, linestyle="--",
+                  label=f"bulk ({self.geometry} geometry)")
+        kw.update(style)
+        if x_axis == "xy":
+            patch = Circle((0.0, 0.0), r_max, **kw)
+        elif x_axis in ("r", "r2"):
+            width = r_max ** 2 if x_axis == "r2" else r_max
+            patch = Rectangle((0.0, z_lo), width, z_hi - z_lo, **kw)
+        else:
+            raise ValueError(f"x_axis must be 'r', 'r2' or 'xy', got '{x_axis}'")
+        ax.add_patch(patch)
+        return patch
 
     def print_event_numbers(self, df, name):
         # total simulated events (used in Rate_factor) and the event numbers seen in the parts
@@ -1179,7 +1212,9 @@ class SN():
             axes[0].set_xlabel("$R$ [mm]")
             axes[0].set_ylabel("$Z$ [mm]")
             axes[0].set_xlim(0, 116)
-            axes[0].set_ylim(200, 620)
+            axes[0].set_ylim(200, 700)
+            self.draw_bulk_box(axes[0], x_axis="r")
+            axes[0].legend(loc="upper right")
             fig.colorbar(im1, ax=axes[0], label="Probability Density")
 
 
@@ -1194,7 +1229,7 @@ class SN():
             axes[1].set_xlabel("$R^2$ [$mm^2$]")
             axes[1].set_xlim(0, 116**2)
             # axes[1].set_ylim(200, 620)
-            axes[1].set_ylim(370, 620)
+            axes[1].set_ylim(370,700)
             axes[1].set_ylabel("$Z$ [mm]")
 
             # Format X-axis tick labels to display as base^2 (e.g. 10^2, 20^2) instead of flat numbers
@@ -1227,6 +1262,8 @@ class SN():
 
 
             axes[1].xaxis.set_major_formatter(FuncFormatter(square_formatter))
+            self.draw_bulk_box(axes[1], x_axis="r2")
+            axes[1].legend(loc="upper right")
 
             fig.colorbar(im2, ax=axes[1], label="Probability Density")
 
