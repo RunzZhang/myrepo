@@ -3076,7 +3076,7 @@ class integrated_analysis():
         SCALE_FACTOR = (ratio_119) ** (-1)  # Xenon Abs = Rate [/keV] * SCALE_FACTOR
 
         # Fix: changed subplots(1, 0) to subplots()
-        fig, ax = plt.subplots(  figsize=(8, 6))
+        fig, ax = plt.subplots(  figsize=(8, 7.5))  # taller than v3 (8, 6): room for the legend below the plot
 
         # Plot Cs 116K ONCE on the left axis
         print("116K",self.df_Cs_116_plot[["Seitz Threshold [keV]","Rejection Rate KeV[/keV]"]])
@@ -3155,15 +3155,23 @@ class integrated_analysis():
         # ax.set_ylim(2e-11, 1e-4)
         ax.set_ylim(5e-13, 7e-6)
 
-        # last SBC upper limit (highest Seitz threshold of both temperatures): extend its line
-        # from the point down to the bottom of the plot
-        uplimit_sets = [(self.df_Cs_116_plot_uplimit, "tab:brown"), (self.df_Cs_119_plot_uplimit, "tab:green")]
-        uplimit_sets = [(df_u, c) for df_u, c in uplimit_sets if len(df_u) > 0]
-        if uplimit_sets:
-            last_df, last_color = max(uplimit_sets, key=lambda dc: dc[0]["Seitz Threshold [keV]"].max())
-            last_row = last_df.sort_values("Seitz Threshold [keV]").iloc[-1]
-            ax.vlines(last_row["Seitz Threshold [keV]"], ax.get_ylim()[0], last_row["Rejection Rate KeV[/keV]"],
-                      color=last_color, linewidth=1.5, zorder=1)
+        # last SBC upper limit (highest Seitz threshold of both temperatures, among the points
+        # visible in the plot): extend its line from the point down to the bottom of the plot
+        x_lo, x_hi = ax.get_xlim()
+        y_lo, y_hi = ax.get_ylim()
+        visible_uplimits = []
+        for df_u, color in [(self.df_Cs_116_plot_uplimit, "tab:brown"), (self.df_Cs_119_plot_uplimit, "tab:green")]:
+            x_u = df_u["Seitz Threshold [keV]"]
+            y_u = df_u["Rejection Rate KeV[/keV]"]
+            shown = df_u[x_u.between(x_lo, x_hi) & (y_u > y_lo) & (y_u < y_hi)]
+            for _, row in shown.iterrows():
+                visible_uplimits.append((row["Seitz Threshold [keV]"], row["Rejection Rate KeV[/keV]"], color))
+        if visible_uplimits:
+            x_last, y_last, color_last = max(visible_uplimits, key=lambda p: p[0])
+            print(f"extending the last SBC upper limit at {x_last:.3g} keV ({y_last:.3g} /keV) to the bottom")
+            ax.vlines(x_last, y_lo, y_last, color=color_last, linewidth=1.5, zorder=1)
+        else:
+            print("no SBC upper limit inside the plot range; nothing extended")
         ax.set_ylabel("Probability per energy deposited (events/keV) ", fontsize=16)
         ax.set_yscale("log")
         ax.yaxis.label.set_color("red")
@@ -3427,14 +3435,18 @@ class integrated_analysis():
             handles=all_handles,
             labels=all_labels,
             handler_map={tuple: HandlerTuple(ndivide=None)},
-            loc='lower left',
-            fontsize=16,
+            # below the plot, outside the axes: no overlap with the data, and the x range stays the same
+            loc='upper center',
+            bbox_to_anchor=(0.5, -0.14),
+            ncol=2,
+            fontsize=14,
             frameon=True,
             fancybox=False,
-            framealpha=0.9,
+            framealpha=1.0,
             facecolor="white",
             edgecolor="lightgray",
-            borderaxespad=0.5,
+            columnspacing=1.2,
+            handletextpad=0.5,
             alignment="left"
         )
 
@@ -3445,7 +3457,7 @@ class integrated_analysis():
 
 
         # compare to Drexel
-        plt.tight_layout()
+        plt.tight_layout()  # makes room below the axes for the legend
         plt.show()
         # if rate_cut==False:
         #     plt.savefig(self.plot_path + f"gamma_rejection{self.volume_option}_{radi_source}_PSN_new_geo.pdf")
