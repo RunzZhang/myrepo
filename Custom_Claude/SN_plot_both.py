@@ -222,7 +222,7 @@ class SN():
             # self.gamma_rejection_rate_vs_Setiz()
 
 
-            self.find_boundary(plot=True)
+            # self.find_boundary(plot=True)
             # self.find_boundary()
             # self.write_sims_results()
             self.write_sims_results(plot=True)
@@ -235,7 +235,11 @@ class SN():
 
             # self.read_ER_Ar_doped()
             # self.write_doped_sims_results()
+
             self.write_doped_sims_results_v2(self.merged_df_phot, bin_start_mev=0, bin_end_mev=0.4, bin_width_mev=0.0005, plot=True)
+            # where the gammas are absorbed by xenon (positions in the LAr):
+            self.find_boundary_xenon()
+            # self.find_boundary_xenon(k_shell_only=True)
 
             # photo process analysis
             # self.read_ER_Ar_pho_per_deposit_rate()
@@ -1271,6 +1275,75 @@ class SN():
             # plt.show()
             plt.savefig(self.plot_path+f"boundary_finder{self.out_tag}.pdf")
 
+    def find_boundary_xenon(self, k_shell_only=False, num_bins=30, plot=True):
+        # Doped version of find_boundary: where in the LAr the gammas are absorbed by xenon.
+        # Uses self.merged_df_phot (doped part CSVs, already cut in combine_df) and selects
+        # photoelectric absorptions on Xe (Pre_Target == 1); k_shell_only=True keeps the
+        # Xe K-shell ones only (Shell_ID == 0).
+        # Statistics are low (~1000 entries), so fewer bins are used and empty bins are left
+        # blank (cmin=1) instead of being coloured as zero.
+        from matplotlib.ticker import FuncFormatter
+
+        df = self.merged_df_phot
+        xe = df[(df["Volume"] == "LAr_phys") & (df["name"] == "gamma")
+                & (df["Process"] == "phot") & (df["Pre_Target"] == 1.0)]
+        if k_shell_only:
+            xe = xe[xe["Shell_ID"] == 0]
+        label = "Xe K-shell photoabsorption" if k_shell_only else "Xe photoabsorption"
+
+        x = xe["X_post/mm"].to_numpy()
+        y = xe["Y_post/mm"].to_numpy()
+        z = xe["Z_post/mm"].to_numpy()
+        r = np.sqrt(x ** 2 + y ** 2)
+        print(f"{label}: {len(xe)} entries")
+        if len(xe) == 0:
+            print("no xenon photoabsorption entries, nothing to plot")
+            return xe
+        print(f"{label}: R {r.min():.2f} to {r.max():.2f} mm, Z {z.min():.2f} to {z.max():.2f} mm")
+
+        if plot:
+            fig, axes = plt.subplots(1, 2, figsize=(12, 12))
+
+            # Plot 1: R vs Z
+            _, _, _, im1 = axes[0].hist2d(r, z, bins=num_bins, range=[[0, 116], [200, 700]],
+                                          cmap="viridis", cmin=1)
+            axes[0].set_title(f"{label} ($R$ vs $Z$)")
+            axes[0].set_xlabel("$R$ [mm]")
+            axes[0].set_ylabel("$Z$ [mm]")
+            axes[0].set_xlim(0, 116)
+            axes[0].set_ylim(200, 700)
+            self.draw_bulk_box(axes[0], x_axis="r")
+            axes[0].legend(loc="upper right")
+            fig.colorbar(im1, ax=axes[0], label="Counts per bin")
+
+            # Plot 2: equal-volume bins (R^2 vs Z)
+            _, _, _, im2 = axes[1].hist2d(r ** 2, z, bins=num_bins, range=[[0, 116 ** 2], [200, 700]],
+                                          cmap="viridis", cmin=1)
+            axes[1].set_title(f"{label}, equal-volume bins ($R^2$ vs $Z$)")
+            axes[1].set_xlabel("$R^2$ [$mm^2$]")
+            axes[1].set_ylabel("$Z$ [mm]")
+            axes[1].set_xlim(0, 116 ** 2)
+            axes[1].set_ylim(200, 700)
+
+            def square_formatter(val, pos):
+                if val < 0:
+                    return "0"
+                base = np.sqrt(val)
+                if base.is_integer():
+                    return f"${int(base)}^2$"
+                return f"${base:.1f}^2$"
+
+            axes[1].xaxis.set_major_formatter(FuncFormatter(square_formatter))
+            self.draw_bulk_box(axes[1], x_axis="r2")
+            axes[1].legend(loc="upper right")
+            fig.colorbar(im2, ax=axes[1], label="Counts per bin")
+
+            plt.tight_layout()
+            # plt.show()
+            tag = "_K" if k_shell_only else ""
+            plt.savefig(self.plot_path + f"boundary_finder_xenon{tag}{self.out_tag}.pdf")
+        return xe
+
 
 
     def write_sims_results(self, plot= False):
@@ -1871,8 +1944,9 @@ if __name__=="__main__":
     # parallel files (8 files x 10 chunks):
     # paths and the number of simulated events are set by hand in __init__ / read_files
     # sn = SN(doped=False, source="cs137", volume="bulk", geometry="new")
-    sn = SN(doped=False, source="cs137", volume="", geometry="new")
+    # sn = SN(doped=False, source="cs137", volume="", geometry="new")
     # sn = SN(doped=True, source="cs137", volume="bulk", geometry="new")
+    sn = SN(doped=True, source="cs137", volume="", geometry="new")
     #
     # sn = SN(doped=True, source="Co", volume="bulk")
     # sn = SN(doped=True, source="Co", volume="dome")
