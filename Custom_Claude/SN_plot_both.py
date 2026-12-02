@@ -1447,7 +1447,7 @@ class SN():
         compt_df["Energy_Deposited/keV"] = (compt_df["PreKinetic/MeV"] - compt_df["PostKinetic/MeV"]) * 1000.0
 
         # Randomly sample based on the calculated Xenon probability column
-        random_rolls = np.random.default_rng(12345).rand(len(compt_df))
+        random_rolls = np.random.default_rng(12345).random(len(compt_df))
         xe_compt_df = compt_df[random_rolls < compt_df["Target_PXe"]]
 
         # Create the Compton histogram using keV bins
