@@ -2483,9 +2483,9 @@ class integrated_analysis():
         # print Q vs per keV and Eion per interaction
 
         if radi_source == "Cs":
-            rate_factor = 4
+            rate_factor = 1
         elif radi_source == "Co":
-            rate_factor = 1/4
+            rate_factor = 1
         else:
             rate_factor = 1
         self.fitting_list = []
@@ -2922,7 +2922,7 @@ class integrated_analysis():
             handles=all_handles,
             labels=all_labels,
             handler_map={tuple: HandlerTuple(ndivide=None)},
-            loc='lower left',
+            loc='upper right',
             fontsize=16,
             frameon=False,
             borderaxespad=0,
