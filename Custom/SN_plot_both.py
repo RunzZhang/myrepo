@@ -125,6 +125,7 @@ class SN():
         else:
             self.gamma_rate = 2.44e6 # Cs
 
+        # G4_events_gamma: non-doped runs (write_sims_results); G4_phot_gamma: doped runs (write_doped_sims_results(_v2))
         self.G4_events_gamma =  5E6 # only 50 chunks
         # self.G4_events_gamma = 1E8  # only 50 chunks
         self.G4_phot_gamma = 1E8
@@ -1362,9 +1363,9 @@ class SN():
         else:
             volume_condition = True
 
-        # rate factor in mHz
+        # rate factor in mHz (doped runs are normalised by G4_phot_gamma, set in read_files)
 
-        Rate_factor = self.gamma_rate * 1000 / (self.G4_events_gamma)
+        Rate_factor = self.gamma_rate * 1000 / (self.G4_phot_gamma)
         ER_Ar = df[(df["Volume"] == "LAr_phys")&volume_condition]["PreKinetic/MeV"] * 1000  # in keV
 
         hist_array = [None]
@@ -1543,7 +1544,8 @@ class SN():
             [sum(energy_deposit_list[i:]) for i in range(len(energy_deposit_list))])
         print("total count* energy Ba", cumulative_threshold_per_scatter_array[0][0],
               cumulative_threshold_per_scatter_array[0][0] / cumulative_threshold_array[0][0])
-        Rate_factor = self.gamma_rate * 1000 / (self.G4_events_gamma)
+        # doped runs are normalised by G4_phot_gamma (set in read_files)
+        Rate_factor = self.gamma_rate * 1000 / (self.G4_phot_gamma)
         output_list = [Rate_factor, hist_array, cumulative_threshold_per_scatter_array[0],
                        cumulative_threshold_array[0]]
         # output form, rate facotr to mHz, enenrgy edges, counts above the bin edge, counts* counts above the bin edge
