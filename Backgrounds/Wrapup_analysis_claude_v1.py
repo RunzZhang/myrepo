@@ -3093,7 +3093,7 @@ class integrated_analysis():
         # font sizes [pt]
         fs_label = 17    # axis labels (left, right, x)
         fs_tick = 15     # tick labels
-        fs_legend = 15   # legend
+        fs_legend = 14   # legend
 
         # legend position: matplotlib loc string, e.g. 'lower left', 'upper right'
         legend_loc = 'lower left'
