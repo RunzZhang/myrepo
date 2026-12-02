@@ -3087,7 +3087,10 @@ class integrated_analysis():
         }
         rc_before = {k: plt.rcParams[k] for k in journal_rc}
         plt.rcParams.update(journal_rc)
-        fs_legend = 14   # legend font [pt]; axis labels are 16, tick labels 14
+        # font sizes [pt] (Times looks smaller than the default sans-serif at the same size)
+        fs_label = 17    # axis labels (left, right, x)
+        fs_tick = 15     # tick labels
+        fs_legend = 15   # legend
         fig, ax = plt.subplots(  figsize=(8, 6))
 
         # Plot Cs 116K ONCE on the left axis
@@ -3160,7 +3163,7 @@ class integrated_analysis():
         # )
 
         # Set main (left) y-axis and x-axis labels
-        ax.set_xlabel(r"Seitz threshold [keV]", fontsize=16)
+        ax.set_xlabel(r"Seitz threshold [keV]", fontsize=fs_label)
 
         # ax.set_xlim(0.50, 4.2)
         ax.set_xlim(0.40, 3)
@@ -3184,11 +3187,11 @@ class integrated_analysis():
             ax.vlines(x_last, y_lo, y_last, color=color_last, linewidth=1.5, zorder=1)
         else:
             print("no SBC upper limit inside the plot range; nothing extended")
-        ax.set_ylabel("Probability per energy deposited (events/keV) ", fontsize=16)
+        ax.set_ylabel("Probability per energy deposited (events/keV) ", fontsize=fs_label)
         ax.set_yscale("log")
         ax.yaxis.label.set_color("red")
-        ax.tick_params(axis="x", labelsize=14)
-        ax.tick_params(axis='y', colors="red", which='both',labelsize=14)  # 'both' colors major & minor ticks
+        ax.tick_params(axis="x", labelsize=fs_tick)
+        ax.tick_params(axis='y', colors="red", which='both',labelsize=fs_tick)  # 'both' colors major & minor ticks
         ax.spines['left'].set_color("red")
 
         # Add secondary (right) y-axis with proportional mapping
@@ -3199,9 +3202,9 @@ class integrated_analysis():
             return y / SCALE_FACTOR
 
         secax0 = ax.secondary_yaxis('right', functions=(forward, inverse))
-        secax0.set_ylabel("Nucleation probability\n(per xenon photoabsorption in K shell) ", fontsize=16)
+        secax0.set_ylabel("Nucleation probability\n(per xenon photoabsorption in K shell) ", fontsize=fs_label)
         secax0.yaxis.label.set_color("blue")
-        secax0.tick_params(axis='y', colors="blue", which='both',labelsize=14)
+        secax0.tick_params(axis='y', colors="blue", which='both',labelsize=fs_tick)
         secax0.spines['right'].set_color("blue")
 
         # plot the fitting lines
@@ -3396,7 +3399,7 @@ class integrated_analysis():
         # PICO Eion_keV
 
         # ax[0,0].legend(loc='lower left', fontsize=15, title=" ", title_fontsize=16,frameon=False)
-        ax.legend(loc='upper right', fontsize=16, frameon=False, borderaxespad=0,
+        ax.legend(loc='upper right', fontsize=fs_legend, frameon=False, borderaxespad=0,
                         alignment="left")
 
         existing_handles, existing_labels = ax.get_legend_handles_labels()
