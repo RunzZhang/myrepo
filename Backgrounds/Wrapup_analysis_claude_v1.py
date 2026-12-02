@@ -2975,8 +2975,8 @@ class integrated_analysis():
     def gamma_rejection_plot_PSN_v4(self, rate_cut=False, radi_source="Cs", plot_fitting=True):
         # v4 = v3 with: a light border around the legend (top right, smaller font, compact),
         # the last SBC upper limit drawn down to the bottom of the plot, upper limits shown as a
-        # square with a plain downward line (no arrowhead), a bold purple "SBC Data" label centred
-        # above the legend box, inward ticks and serif fonts
+        # square with a plain downward line (no arrowhead), a bold purple "SBC Data" label
+        # (position set by sbc_label_xy), and inward ticks
         # print Q vs per keV and Eion per interaction
 
         if radi_source == "Cs":
@@ -3079,17 +3079,18 @@ class integrated_analysis():
 
         # Fix: changed subplots(1, 0) to subplots()
         # journal style for this figure only (restored after plt.show()):
-        #   inward ticks, x ticks also on top (the right side is the secondary axis), serif text
-        #   with STIX math so C$_3$F$_8$ etc. match the text font of the paper
+        #   inward ticks, x ticks also on top (the right side is the secondary axis).
+        #   Text uses matplotlib's default font; uncomment the three lines below for serif text
+        #   (Times) with STIX math instead.
         journal_rc = {
             "xtick.direction": "in", "ytick.direction": "in", "xtick.top": True,
-            "font.family": "serif",
-            "font.serif": ["Times New Roman", "Times", "Nimbus Roman", "STIXGeneral", "DejaVu Serif"],
-            "mathtext.fontset": "stix",
+            # "font.family": "serif",
+            # "font.serif": ["Times New Roman", "Times", "Nimbus Roman", "STIXGeneral", "DejaVu Serif"],
+            # "mathtext.fontset": "stix",
         }
         rc_before = {k: plt.rcParams[k] for k in journal_rc}
         plt.rcParams.update(journal_rc)
-        # font sizes [pt] (Times looks smaller than the default sans-serif at the same size)
+        # font sizes [pt]
         fs_label = 17    # axis labels (left, right, x)
         fs_tick = 15     # tick labels
         fs_legend = 15   # legend
