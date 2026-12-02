@@ -2973,8 +2973,9 @@ class integrated_analysis():
         #     plt.savefig(self.plot_path + f"gamma_rejection{self.volume_option}_{radi_source}_PSN_ratecut_new_geo.png")
 
     def gamma_rejection_plot_PSN_v4(self, rate_cut=False, radi_source="Cs", plot_fitting=True):
-        # v4 = v3 with: legend at the bottom left in a light box, and the last SBC upper limit
-        # drawn down to the bottom of the plot
+        # v4 = v3 with: legend inside the axes at the top (thin black frame, two columns) in extra
+        # headroom above the data (legend_headroom), inward ticks on all sides, and the last SBC
+        # upper limit drawn down to the bottom of the plot
         # print Q vs per keV and Eion per interaction
 
         if radi_source == "Cs":
@@ -3076,7 +3077,7 @@ class integrated_analysis():
         SCALE_FACTOR = (ratio_119) ** (-1)  # Xenon Abs = Rate [/keV] * SCALE_FACTOR
 
         # Fix: changed subplots(1, 0) to subplots()
-        fig, ax = plt.subplots(  figsize=(8, 7.5))  # taller than v3 (8, 6): room for the legend below the plot
+        fig, ax = plt.subplots(  figsize=(8, 6))
 
         # Plot Cs 116K ONCE on the left axis
         print("116K",self.df_Cs_116_plot[["Seitz Threshold [keV]","Rejection Rate KeV[/keV]"]])
@@ -3153,7 +3154,11 @@ class integrated_analysis():
         # ax.set_xlim(0.50, 4.2)
         ax.set_xlim(0.40, 3)
         # ax.set_ylim(2e-11, 1e-4)
-        ax.set_ylim(5e-13, 7e-6)
+        # legend sits inside the axes above the data: the y range is extended upward by
+        # legend_headroom (a factor, i.e. log10(legend_headroom) decades); the x range is unchanged
+        y_top_data = 7e-6
+        legend_headroom = 1e2
+        ax.set_ylim(5e-13, y_top_data * legend_headroom)
 
         # last SBC upper limit (highest Seitz threshold of both temperatures, among the points
         # visible in the plot): extend its line from the point down to the bottom of the plot
@@ -3175,8 +3180,8 @@ class integrated_analysis():
         ax.set_ylabel("Probability per energy deposited (events/keV) ", fontsize=16)
         ax.set_yscale("log")
         ax.yaxis.label.set_color("red")
-        ax.tick_params(axis="x", labelsize=14)
-        ax.tick_params(axis='y', colors="red", which='both',labelsize=14)  # 'both' colors major & minor ticks
+        ax.tick_params(axis="x", which="both", direction="in", top=True, labelsize=14)
+        ax.tick_params(axis='y', colors="red", which='both', direction="in", labelsize=14)  # 'both' colors major & minor ticks
         ax.spines['left'].set_color("red")
 
         # Add secondary (right) y-axis with proportional mapping
@@ -3189,7 +3194,7 @@ class integrated_analysis():
         secax0 = ax.secondary_yaxis('right', functions=(forward, inverse))
         secax0.set_ylabel("Nucleation probability\n(per xenon photoabsorption in K shell) ", fontsize=16)
         secax0.yaxis.label.set_color("blue")
-        secax0.tick_params(axis='y', colors="blue", which='both',labelsize=14)
+        secax0.tick_params(axis='y', colors="blue", which='both', direction="in", labelsize=14)
         secax0.spines['right'].set_color("blue")
 
         # plot the fitting lines
@@ -3431,24 +3436,25 @@ class integrated_analysis():
         sbc_exp_labels = existing_labels[-1:]
         all_handles = primary_exp_handles + sbc_custom_handles + sbc_exp_handles
         all_labels = primary_exp_labels + sbc_custom_labels +sbc_exp_labels
-        ax.legend(
+        leg = ax.legend(
             handles=all_handles,
             labels=all_labels,
             handler_map={tuple: HandlerTuple(ndivide=None)},
-            # below the plot, outside the axes: no overlap with the data, and the x range stays the same
+            # inside the axes, in the headroom above the data (see legend_headroom)
             loc='upper center',
-            bbox_to_anchor=(0.5, -0.14),
             ncol=2,
-            fontsize=14,
+            fontsize=13,
             frameon=True,
             fancybox=False,
             framealpha=1.0,
             facecolor="white",
-            edgecolor="lightgray",
+            edgecolor="black",
+            borderaxespad=0.4,
             columnspacing=1.2,
             handletextpad=0.5,
             alignment="left"
         )
+        leg.get_frame().set_linewidth(0.8)
 
 
 
@@ -3457,7 +3463,7 @@ class integrated_analysis():
 
 
         # compare to Drexel
-        plt.tight_layout()  # makes room below the axes for the legend
+        plt.tight_layout()
         plt.show()
         # if rate_cut==False:
         #     plt.savefig(self.plot_path + f"gamma_rejection{self.volume_option}_{radi_source}_PSN_new_geo.pdf")
