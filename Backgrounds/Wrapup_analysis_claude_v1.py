@@ -3180,7 +3180,7 @@ class integrated_analysis():
         ax.set_xlabel(r"Seitz threshold [keV]", fontsize=fs_label)
 
         # ax.set_xlim(0.50, 4.2)
-        ax.set_xlim(0.40, 3)
+        ax.set_xlim(0.40, 3.2)
         # ax.set_ylim(2e-11, 1e-4)
         ax.set_ylim(8e-13, 8e-6)
 
