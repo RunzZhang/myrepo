@@ -1835,7 +1835,7 @@ if __name__=="__main__":
     # paths and the number of simulated events are set by hand in __init__ / read_files
     sn = SN(doped=False, source="cs137", volume="bulk", geometry="new")
     # sn = SN(doped=False, source="cs137", volume="", geometry="new")
-    sn = SN(doped=True, source="cs137", volume="bulk", geometry="new")
+    # sn = SN(doped=True, source="cs137", volume="bulk", geometry="new")
     #
     # sn = SN(doped=True, source="Co", volume="bulk")
     # sn = SN(doped=True, source="Co", volume="dome")
