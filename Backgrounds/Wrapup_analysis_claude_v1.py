@@ -2507,9 +2507,9 @@ class integrated_analysis():
         # print Q vs per keV and Eion per interaction
 
         if radi_source == "Cs":
-            rate_factor = 1
+            rate_factor = 1/4
         elif radi_source == "Co":
-            rate_factor = 1
+            rate_factor = 4
         else:
             rate_factor = 1
         self.fitting_list = []
@@ -2963,13 +2963,13 @@ class integrated_analysis():
         plt.tight_layout()
         plt.show()
         # if rate_cut==False:
-        #     plt.savefig(self.plot_path + f"gamma_rejection{self.volume_option}_{radi_source}_PSN_v3.pdf")
+        #     plt.savefig(self.plot_path + f"gamma_rejection{self.volume_option}_{radi_source}_PSN_new_geo.pdf")
         # else:
-        #     plt.savefig(self.plot_path + f"gamma_rejection{self.volume_option}_{radi_source}_PSN_ratecut_v3.pdf")
+        #     plt.savefig(self.plot_path + f"gamma_rejection{self.volume_option}_{radi_source}_PSN_ratecut_new_geo.pdf")
         # if rate_cut==False:
-        #     plt.savefig(self.plot_path + f"gamma_rejection{self.volume_option}_{radi_source}_PSN_v2.png")
+        #     plt.savefig(self.plot_path + f"gamma_rejection{self.volume_option}_{radi_source}_PSN_new_geo.png")
         # else:
-        #     plt.savefig(self.plot_path + f"gamma_rejection{self.volume_option}_{radi_source}_PSN_ratecut_v2.png")
+        #     plt.savefig(self.plot_path + f"gamma_rejection{self.volume_option}_{radi_source}_PSN_ratecut_new_geo.png")
     def gamma_rejection_plot_PSN_v3_PICOonly(self, rate_cut=False, radi_source="Cs", plot_fitting=True):
         # print Q vs per keV and Eion per interaction
 
