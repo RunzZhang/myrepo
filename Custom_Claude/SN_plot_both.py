@@ -43,6 +43,7 @@ class SN():
         self.doped_path = GR + "gamma/cs137/run_119.6K_dp/chunked_root_files_cs137_parallel_shell/"
         self.info_prefix = "cs137"
         self.pkl_path = GR + "gamma/cs137/run_119.6K_nd/"
+        self.doped_pkl_path = GR + "gamma/cs137/run_119.6K_dp/"
         self.pkl_tag = "parallel_119.6K"
         self.doped_pkl_tag = "parallel_119.6K"
         # new geometry, single run (new jar):
@@ -51,7 +52,8 @@ class SN():
         # old geometry, single run:            (use geometry="old")
         # self.base_path = GR + f"chunked_root_files_{self.source}_5E6_ER/"
         # self.doped_path = GR + f"chunked_root_files_{self.source}_1E8_shell/"
-        # self.info_prefix = "Cs"; self.pkl_path = GR; self.pkl_tag = "5E6_ERv2"; self.doped_pkl_tag = "full_track"
+        # self.info_prefix = "Cs"; self.pkl_path = GR; self.doped_pkl_path = GR
+        # self.pkl_tag = "5E6_ERv2"; self.doped_pkl_tag = "full_track"
         self.base_path2 = self.base_path
         if self.doped:
             self.base_path = self.doped_path
@@ -1670,7 +1672,7 @@ class SN():
         output_list = [Rate_factor, hist_array, cumulative_threshold_per_scatter_array[0],
                        cumulative_threshold_array[0]]
         # output form, rate facotr to mHz, enenrgy edges, counts above the bin edge, counts* counts above the bin edge
-        with open(self.pkl_path + f"{self.source}{self.volume}_doped_output_{self.doped_pkl_tag}.pkl", "wb") as f:
+        with open(self.doped_pkl_path + f"{self.source}{self.volume}_doped_output_{self.doped_pkl_tag}.pkl", "wb") as f:
             pickle.dump(output_list, f)
 
         return total_counts, bins_kev
@@ -1945,7 +1947,7 @@ if __name__=="__main__":
     # paths and the number of simulated events are set by hand in __init__ / read_files
     # sn = SN(doped=False, source="cs137", volume="bulk", geometry="new")
     # sn = SN(doped=False, source="cs137", volume="", geometry="new")
-    # sn = SN(doped=True, source="cs137", volume="bulk", geometry="new")
+    sn = SN(doped=True, source="cs137", volume="bulk", geometry="new")
     sn = SN(doped=True, source="cs137", volume="", geometry="new")
     #
     # sn = SN(doped=True, source="Co", volume="bulk")

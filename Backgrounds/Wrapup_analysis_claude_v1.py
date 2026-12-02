@@ -1,5 +1,5 @@
 # Wrapup_analysis_claude_v1: copy of Wrapup_analysis_v4 for the parallel-run pipeline in Custom_Claude/.
-# Reads the *_parallel_claude_v1_{temperature}K.pkl sims from Custom_Claude/SN_plot_both.py and writes its sim-dependent
+# Reads the *_parallel_{temperature}K.pkl sims from Custom_Claude/SN_plot_both.py (see self.sim_files) and writes its sim-dependent
 # outputs (rate/rejection csv, pressure-plot pkl, plots in plot/claude_v1/) under separate names, so v4 is untouched.
 import pandas as pd
 import matplotlib.pyplot as plt
@@ -15,18 +15,27 @@ from matplotlib.legend_handler import HandlerTuple
 from matplotlib.lines import Line2D
 
 class integrated_analysis():
-    def __init__(self, volume="", sim_temperature=119.6, sim_source_names=None):
-        # sim_temperature: temperature of the parallel sims, picks *_parallel_claude_v1_{sim_temperature}K.pkl
-        # sim_source_names: source name used in the sims (folder gamma/{name}/ and pkl name), e.g. "Cs" -> "cs137";
-        # a source not listed uses its own name
+    def __init__(self, volume="", sim_temperature=119.6):
+        # sim_temperature: temperature of the parallel sims (run_{T}K_nd / run_{T}K_dp folders)
         self.sim_temperature = sim_temperature
-        self.sim_source_names = {"Cs": "cs137"} if sim_source_names is None else sim_source_names
         self.output_path = '/data/runzezhang/result/gamma_rejection/'
         self.plot_path = '/data/runzezhang/result/gamma_rejection/plot/claude_v1/'
         os.makedirs(self.plot_path, exist_ok=True)
         # self.Co_sim_path  ='/lzdata/runzezhang/result/GR_sims/Co_output_5E6.pkl'
         # self.Cs_sim_path = '/lzdata/runzezhang/result/GR_sims/Cs_output_5E6.pkl'
         self.base_path = "/lzdata/runzezhang/result/GR_sims/"
+        # Sim pkl files written by Custom_Claude/SN_plot_both.py, per source (set by hand).
+        #   pure  : write_sims_results        -> pkl_path + {source}{volume}_output_{pkl_tag}.pkl
+        #   doped : write_doped_sims_results_v2 -> doped_pkl_path + {source}{volume}_doped_output_{doped_pkl_tag}.pkl
+        # {volume} is filled in with the volume option ("", "bulk", "dome").
+        # Sources not listed here use the older v4 files (GR_sims/{source}{volume}_output_5E6_ERv2.pkl
+        # and GR_sims/{source}{volume}_doped_output_full_track.pkl).
+        T = self.sim_temperature
+        run = self.base_path + f"gamma/cs137/run_{T}K_"
+        self.sim_files = {
+            "Cs": {"pure": run + "nd/cs137{volume}" + f"_output_parallel_{T}K.pkl",
+                   "doped": run + "dp/cs137{volume}" + f"_doped_output_parallel_{T}K.pkl"},
+        }
         self.color_code = {"Cs": "green", "Co": "cyan", "Ba": "orange", "Th": "brown", "Hot_Cs": "gray"}
         self.N_cut = 5
         self.bkg_uncertainty_cut = {"": 0.3, "dome": 0.15, "bulk": 0.2}
@@ -217,13 +226,16 @@ class integrated_analysis():
         for source, source_config in self.gamma_source_group.items():
             # print
 
-            # parallel sims: pkl is in the run folder, run_{T}K_nd (non-doped) and run_{T}K_dp (doped)
-            sim_tag = f"parallel_claude_v1_{self.sim_temperature}K"
-            sim_name = self.sim_source_names.get(source, source)
-            run_path = self.base_path + f"gamma/{sim_name}/run_{self.sim_temperature}K_"
-            source_config["sim"]["pure_address"] = run_path + "nd/" + sim_name + self.volume_option + f"_output_{sim_tag}.pkl"
-            source_config["sim"][
-                    "doped_address"] = run_path + "dp/" + sim_name + self.volume_option + f"_doped_output_{sim_tag}.pkl"
+            # sim pkl files: the parallel runs set in self.sim_files, otherwise the older v4 files
+            if source in self.sim_files:
+                source_config["sim"]["pure_address"] = self.sim_files[source]["pure"].format(volume=self.volume_option)
+                source_config["sim"]["doped_address"] = self.sim_files[source]["doped"].format(volume=self.volume_option)
+            else:
+                source_config["sim"]["pure_address"] = self.base_path + source + self.volume_option + "_output_5E6_ERv2.pkl"
+                source_config["sim"][
+                    "doped_address"] = self.base_path + source + self.volume_option + "_doped_output_full_track.pkl"
+            print(f"{source} sims: pure  {source_config['sim']['pure_address']}")
+            print(f"{source} sims: doped {source_config['sim']['doped_address']}")
 
             for temperature, temp_config in source_config["exp"].items():
                 if temp_config["raw_path"] != []:
