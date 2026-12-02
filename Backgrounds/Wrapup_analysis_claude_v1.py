@@ -3093,6 +3093,15 @@ class integrated_analysis():
         fs_label = 17    # axis labels (left, right, x)
         fs_tick = 15     # tick labels
         fs_legend = 15   # legend
+
+        # legend position: matplotlib loc string, e.g. 'lower left', 'upper right'
+        legend_loc = 'lower left'
+        # "SBC Data" label: position in axes coordinates (0, 0) = bottom left, (1, 1) = top right,
+        # and which side of the text sits at that point. sbc_label_xy = None puts it centred
+        # above the legend box instead.
+        sbc_label_xy = (0.97, 0.97)                 # top right
+        sbc_label_ha, sbc_label_va = "right", "top"
+        sbc_label_style = dict(fontsize=18, fontweight="bold", color="purple")
         fig, ax = plt.subplots(  figsize=(8, 6))
 
         # Plot Cs 116K ONCE on the left axis
@@ -3172,7 +3181,7 @@ class integrated_analysis():
         # ax.set_xlim(0.50, 4.2)
         ax.set_xlim(0.50, 3)
         # ax.set_ylim(2e-11, 1e-4)
-        ax.set_ylim(1e-11, 4e-4)
+        ax.set_ylim(1e-12, 8e-6)
 
         # last SBC upper limit (highest Seitz threshold of both temperatures, among the points
         # visible in the plot): extend its line from the point down to the bottom of the plot
@@ -3450,14 +3459,11 @@ class integrated_analysis():
         sbc_exp_labels = existing_labels[-1:]
         all_handles = primary_exp_handles + sbc_custom_handles + sbc_exp_handles
         all_labels = primary_exp_labels + sbc_custom_labels +sbc_exp_labels
-        # room above the legend box for the "SBC Data" label (fraction of the axes height)
-        legend_drop = 0.09
         leg = ax.legend(
             handles=all_handles,
             labels=all_labels,
             handler_map={tuple: HandlerTuple(ndivide=None)},
-            loc='upper right',
-            bbox_to_anchor=(1.0, 1.0 - legend_drop),
+            loc=legend_loc,
             fontsize=fs_legend,
             frameon=True,
             fancybox=False,
@@ -3481,14 +3487,17 @@ class integrated_analysis():
         # compare to Drexel
         plt.tight_layout()
 
-        # "SBC Data" label centred above the legend box. The box size is only known after the
-        # layout is final, so measure it now (in axes coordinates) and place the label from it.
-        fig.canvas.draw()
-        box = leg.get_window_extent().transformed(ax.transAxes.inverted())
-        legend_title_text = ax.text(
-            (box.x0 + box.x1) / 2, box.y1 + 0.01, "SBC Data",
-            transform=ax.transAxes, ha="center", va="bottom",
-            fontsize=18, fontweight="bold", color="purple", zorder=5)
+        # "SBC Data" label (position set at the top of this function)
+        if sbc_label_xy is not None:
+            ax.text(sbc_label_xy[0], sbc_label_xy[1], "SBC Data", transform=ax.transAxes,
+                    ha=sbc_label_ha, va=sbc_label_va, zorder=5, **sbc_label_style)
+        else:
+            # centred above the legend box: the box size is only known after the layout is
+            # final, so measure it now (in axes coordinates) and place the label from it
+            fig.canvas.draw()
+            box = leg.get_window_extent().transformed(ax.transAxes.inverted())
+            ax.text((box.x0 + box.x1) / 2, box.y1 + 0.01, "SBC Data", transform=ax.transAxes,
+                    ha="center", va="bottom", zorder=5, **sbc_label_style)
 
         plt.show()
         plt.rcParams.update(rc_before)  # back to the style used by the other plots
