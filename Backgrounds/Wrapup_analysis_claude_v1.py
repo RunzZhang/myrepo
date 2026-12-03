@@ -1791,6 +1791,17 @@ class integrated_analysis():
         plt.tight_layout()
         plt.savefig(self.plot_path + "Time_stability_updated.pdf")
 
+    def sbc_fit_lines(self, result, a_unit, b_unit, inv_b_unit):
+        # Lines describing an SBC fit y = a exp(-b x) from fit_combination, with 1-sigma uncertainties:
+        # a with its symmetric error and, in brackets, the asymmetric errors of the log fit; b; and 1/b.
+        a, b, err = result[0], result[1], result[4]
+        return [
+            r"SBC: $y = a\,e^{-b x}$",
+            f"$a$ = {a:.3g} +/- {err['sigma_a']:.2g} (+{err['sigma_a_plus']:.2g} / -{err['sigma_a_minus']:.2g}) {a_unit}",
+            f"$b$ = {b:.3g} +/- {err['sigma_b']:.2g} {b_unit}",
+            f"$1/b$ = {err['inv_b']:.3g} +/- {err['sigma_inv_b']:.2g} {inv_b_unit}",
+        ]
+
     def add_fit_text(self, ax, lines, loc="upper right", name="", fontsize=13, on_plot=False):
         # Print the fit parameters of a panel to the terminal.
         # on_plot=True also shows them in a small box inside the panel at loc
@@ -2094,11 +2105,9 @@ class integrated_analysis():
                 color="black",
 
             )
-            self.add_fit_text(ax[0, 0], [
-                r"SBC: $y = a\,e^{-b x}$",
-                rf"$a$ = {a2:.3g} keV$^{{-1}}$",
-                rf"$b$ = {b2:.3g} keV$^{{-1}}$",
-            ], loc="lower left", name="ax[0, 0]")
+            self.add_fit_text(ax[0, 0],
+                              self.sbc_fit_lines(result_Q_keV, "keV$^{-1}$", "keV$^{-1}$", "keV"),
+                              loc="lower left", name="ax[0, 0]")
 
             # ax[0, 0].plot(SBC_Q_list, SBC_keV_list, label="SBC Best Fit", color="black")
 
@@ -2353,11 +2362,9 @@ class integrated_analysis():
                 color="black",
 
             )
-            self.add_fit_text(ax[0, 1], [
-                r"SBC: $y = a\,e^{-b x}$",
-                rf"$a$ = {a2:.3g} keV$^{{-1}}$",
-                rf"$b$ = {b2:.3g} keV$^{{-1}}$",
-            ], loc="lower left", name="ax[0, 1]")
+            self.add_fit_text(ax[0, 1],
+                              self.sbc_fit_lines(result_Q_keV, "keV$^{-1}$", "keV$^{-1}$", "keV"),
+                              loc="lower left", name="ax[0, 1]")
 
             # ax[0, 1].plot(SBC_Q_list, SBC_keV_list, label="SBC Best Fit", color="black")
 
@@ -2442,13 +2449,12 @@ class integrated_analysis():
         # fit parameters, x in GeV cm^2 g^-1, y in events/keV
         fit_lines = []
         if plot_fitting:
-            a_sbc, b_sbc = result_Eion_keV[0], result_Eion_keV[1]
-            fit_lines += [r"SBC: $y = a\,e^{-b x}$",
-                          rf"$a$ = {a_sbc:.3g} keV$^{{-1}}$",
-                          rf"$b$ = {b_sbc:.3g} g GeV$^{{-1}}$cm$^{{-2}}$"]
+            fit_lines += self.sbc_fit_lines(result_Eion_keV, "keV$^{-1}$", "g GeV$^{-1}$cm$^{-2}$",
+                                            "GeV cm$^2$g$^{-1}$")
         fit_lines += [r"PICO: $y = A\,e^{-x/B}$",
                       rf"$A$ = {A:.3g} keV$^{{-1}}$",
-                      rf"$B$ = {B:.3g} GeV cm$^2$g$^{{-1}}$  ($1/B$ = {1 / B:.3g})"]
+                      rf"$B$ = {B:.3g} GeV cm$^2$g$^{{-1}}$  ($1/B$ = {1 / B:.3g})",
+                      "(published fit; no uncertainty given here)"]
         self.add_fit_text(ax[1, 0], fit_lines, loc="upper right", name="ax[1, 0]")
 
         # Set main (left) y-axis and x-axis labels
@@ -2536,13 +2542,12 @@ class integrated_analysis():
         # fit parameters, x in GeV cm^2 g^-1, y per xenon K-shell photoabsorption (no unit)
         fit_lines = []
         if plot_fitting:
-            a_sbc, b_sbc = result_Q2_xe[0], result_Q2_xe[1]
-            fit_lines += [r"SBC: $y = a\,e^{-b x}$",
-                          rf"$a$ = {a_sbc:.3g}",
-                          rf"$b$ = {b_sbc:.3g} g GeV$^{{-1}}$cm$^{{-2}}$"]
+            fit_lines += self.sbc_fit_lines(result_Q2_xe, "", "g GeV$^{-1}$cm$^{-2}$",
+                                            "GeV cm$^2$g$^{-1}$")
         fit_lines += [r"Drexel: $y = A\,e^{-x/B}$",
                       rf"$A$ = {A:.3g}",
-                      rf"$B$ = {B:.3g} GeV cm$^2$g$^{{-1}}$  ($1/B$ = {1 / B:.3g})"]
+                      rf"$B$ = {B:.3g} GeV cm$^2$g$^{{-1}}$  ($1/B$ = {1 / B:.3g})",
+                      "(published fit; no uncertainty given here)"]
         self.add_fit_text(ax[1, 1], fit_lines, loc="upper right", name="ax[1, 1]")
 
         ax[1, 1].set_xlabel(r"$Q_{Seitz} r_l^{-1} \rho_l^{-1}$ [GeV cm$^2$ g$^{-1}$]", fontsize=16)
@@ -5124,6 +5129,12 @@ class integrated_analysis():
             print('a_fit_scatter, b_fit_scatter', a_fit_scatter, b_fit_scatter)
             x_fitted_scatter = np.linspace(min(x), max(x), 100)
             y_fitted_scatter = self.exp_func(x_fitted_scatter, *popt_scatter)
+            # 1-sigma uncertainties from the covariance matrix of the direct exponential fit
+            sigma_a = np.sqrt(pcov_scatter[0, 0])
+            sigma_b = np.sqrt(pcov_scatter[1, 1])
+            fit_errors = {"sigma_a": sigma_a, "sigma_a_plus": sigma_a, "sigma_a_minus": sigma_a,
+                          "sigma_b": sigma_b, "inv_b": 1.0 / b_fit_scatter,
+                          "sigma_inv_b": sigma_b / b_fit_scatter ** 2}
         else:
             x = np.asarray(x, dtype=float).flatten()
             y = np.asarray(y, dtype=float).flatten()
@@ -5184,8 +5195,15 @@ class integrated_analysis():
             # 7. Generate fitted points
             x_fitted_scatter = np.linspace(np.min(x_valid), np.max(x_valid), 100)
             y_fitted_scatter = self.exp_func(x_fitted_scatter, a_fit_scatter, b_fit_scatter)
+            # 1-sigma uncertainties of the log-linear fit (computed above)
+            fit_errors = {"sigma_a": sigma_a_sym, "sigma_a_plus": delta_a_plus, "sigma_a_minus": delta_a_minus,
+                          "sigma_b": sigma_b_scatter, "inv_b": inv_b_fit_scatter,
+                          "sigma_inv_b": sigma_inv_b_scatter}
 
-        return (a_fit_scatter, b_fit_scatter, x_fitted_scatter, y_fitted_scatter)
+        # [0] a, [1] b, [2] x of the fitted curve, [3] y of the fitted curve,
+        # [4] uncertainties: sigma_a (symmetric), sigma_a_plus / sigma_a_minus (asymmetric, log fit),
+        #     sigma_b, inv_b (= 1/b) and sigma_inv_b
+        return (a_fit_scatter, b_fit_scatter, x_fitted_scatter, y_fitted_scatter, fit_errors)
 
 
 
