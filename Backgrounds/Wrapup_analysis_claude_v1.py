@@ -2555,7 +2555,7 @@ class integrated_analysis():
 
         # compare to Drexel
         plt.tight_layout()
-        plt.show()
+        # plt.show()
         if rate_cut==False:
             plt.savefig(self.plot_path + f"gamma_rejection{self.volume_option}_{radi_source}_PSN_fulL_panel_v2_.pdf")
         else:
