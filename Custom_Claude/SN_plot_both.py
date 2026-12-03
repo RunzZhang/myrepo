@@ -1950,7 +1950,7 @@ class test_csv():
 if __name__=="__main__":
     # sn = SN(doped=True, source="Cs", volume="bulk")
     # sn = SN(doped=True, source="Cs", volume="dome")
-    sn = SN(doped=False, source="Cs", volume="bulk")
+    # sn = SN(doped=False, source="Cs", volume="bulk")
     # sn = SN(doped=False, source="Cs", volume="dome")
     # sn = SN(doped=True, source="Cs", volume="")
     # defaults: parallel=True, jar="new", cut="new", temperature=119.6
@@ -1958,7 +1958,8 @@ if __name__=="__main__":
     # sn = SN(doped=True, source="Cs", volume="bulk")                                   # parallel, doped
     # sn = SN(doped=False, source="Cs", volume="bulk", parallel=False)                  # single run, new jar
     # sn = SN(doped=False, source="Cs", volume="bulk", parallel=False, jar="old", cut="old")  # single, old jar
-    # sn = SN(doped=False, source="Cs", volume="bulk", jar="new", cut="old")            # check: old cut on new jar
+    sn = SN(doped=False, source="Cs", volume="bulk", jar="new", cut="new")            # check: old cut on new jar
+    sn = SN(doped=True, source="Cs", volume="bulk", jar="new", cut="new")
     #
     # sn = SN(doped=True, source="Co", volume="bulk")
     # sn = SN(doped=True, source="Co", volume="dome")
