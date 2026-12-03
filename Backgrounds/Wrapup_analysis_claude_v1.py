@@ -205,14 +205,14 @@ class integrated_analysis():
         #
         # self.gamma_rejection_plot_v3()
         # self.gamma_rejection_plot_PSN_v2()
-        # self.gamma_rejection_plot_PSN_v2(rate_cut=True, plot_fitting=False)
+        self.gamma_rejection_plot_PSN_v2(rate_cut=True, plot_fitting=False)
         # self.gamma_rejection_plot_PSN_v2(rate_cut=True, radi_source="Co", plot_fitting=False)
         # self.gamma_rejection_plot_output(pressure_plot=True)
         # self.gamma_rejection_plot_output()
 
         # self.gamma_rejection_plot_PSN_v3(rate_cut=True, radi_source="Cs", plot_fitting=False)
         # self.gamma_rejection_plot_PSN_v3(rate_cut=True, radi_source="Cs", plot_fitting=True)
-        self.gamma_rejection_plot_PSN_v4(rate_cut=True, radi_source="Cs", plot_fitting=True)
+        # self.gamma_rejection_plot_PSN_v4(rate_cut=True, radi_source="Cs", plot_fitting=True)
         # self.gamma_rejection_plot_PSN_v4(rate_cut=True, radi_source="Co", plot_fitting=True)
         # self.gamma_rejection_plot_PSN_v3_PICOonly(rate_cut=True, radi_source="Cs", plot_fitting=False)
 
@@ -1791,13 +1791,23 @@ class integrated_analysis():
         plt.tight_layout()
         plt.savefig(self.plot_path + "Time_stability_updated.pdf")
 
+    def add_fit_text(self, ax, lines, loc="upper right", name="", fontsize=13):
+        # Show fit parameters in a small box inside a panel and print them to the console.
+        # loc: matplotlib corner name, e.g. "upper right", "lower left", "center right".
+        from matplotlib.offsetbox import AnchoredText
+        text = "\n".join(lines)
+        box = AnchoredText(text, loc=loc, frameon=True, prop=dict(fontsize=fontsize))
+        box.patch.set(facecolor="white", edgecolor="lightgray", alpha=0.9)
+        ax.add_artist(box)
+        print(f"fit parameters {name}:", " | ".join(lines))
+
     def gamma_rejection_plot_PSN_v2(self, rate_cut=False, radi_source="Cs", plot_fitting=True):
         # print Q vs per keV and Eion per interaction
 
         if radi_source == "Cs":
-            rate_factor = 4
+            rate_factor = 1
         elif radi_source == "Co":
-            rate_factor = 1 / 4
+            rate_factor = 1
         else:
             rate_factor = 1
         self.fitting_list = []
@@ -2080,6 +2090,11 @@ class integrated_analysis():
                 color="black",
 
             )
+            self.add_fit_text(ax[0, 0], [
+                r"SBC: $y = a\,e^{-b x}$",
+                rf"$a$ = {a2:.3g} keV$^{{-1}}$",
+                rf"$b$ = {b2:.3g} keV$^{{-1}}$",
+            ], loc="lower left", name="ax[0, 0]")
 
             # ax[0, 0].plot(SBC_Q_list, SBC_keV_list, label="SBC Best Fit", color="black")
 
@@ -2334,6 +2349,11 @@ class integrated_analysis():
                 color="black",
 
             )
+            self.add_fit_text(ax[0, 1], [
+                r"SBC: $y = a\,e^{-b x}$",
+                rf"$a$ = {a2:.3g} keV$^{{-1}}$",
+                rf"$b$ = {b2:.3g} keV$^{{-1}}$",
+            ], loc="lower left", name="ax[0, 1]")
 
             # ax[0, 1].plot(SBC_Q_list, SBC_keV_list, label="SBC Best Fit", color="black")
 
@@ -2415,6 +2435,17 @@ class integrated_analysis():
         print("y_pico", y_pico[:10])
         ax[1, 0].plot(x_pico, y_pico,
                       color="black", linestyle='--', label="PICO Best Fit")
+        # fit parameters, x in GeV cm^2 g^-1, y in events/keV
+        fit_lines = []
+        if plot_fitting:
+            a_sbc, b_sbc = result_Eion_keV[0], result_Eion_keV[1]
+            fit_lines += [r"SBC: $y = a\,e^{-b x}$",
+                          rf"$a$ = {a_sbc:.3g} keV$^{{-1}}$",
+                          rf"$b$ = {b_sbc:.3g} g GeV$^{{-1}}$cm$^{{-2}}$"]
+        fit_lines += [r"PICO: $y = A\,e^{-x/B}$",
+                      rf"$A$ = {A:.3g} keV$^{{-1}}$",
+                      rf"$B$ = {B:.3g} GeV cm$^2$g$^{{-1}}$  ($1/B$ = {1 / B:.3g})"]
+        self.add_fit_text(ax[1, 0], fit_lines, loc="upper right", name="ax[1, 0]")
 
         # Set main (left) y-axis and x-axis labels
         ax[1, 0].set_xlabel(r"$E_{ion} r_l^{-1} \rho_l^{-1}$ [GeV cm$^2$ g$^{-1}$]", fontsize=16)
@@ -2498,6 +2529,17 @@ class integrated_analysis():
         y_drexel = A * np.exp(- x_drexel / B)
         ax[1, 1].plot(x_drexel, y_drexel,
                       color="black", linestyle='--', label="Drexel Best Fit")
+        # fit parameters, x in GeV cm^2 g^-1, y per xenon K-shell photoabsorption (no unit)
+        fit_lines = []
+        if plot_fitting:
+            a_sbc, b_sbc = result_Q2_xe[0], result_Q2_xe[1]
+            fit_lines += [r"SBC: $y = a\,e^{-b x}$",
+                          rf"$a$ = {a_sbc:.3g}",
+                          rf"$b$ = {b_sbc:.3g} g GeV$^{{-1}}$cm$^{{-2}}$"]
+        fit_lines += [r"Drexel: $y = A\,e^{-x/B}$",
+                      rf"$A$ = {A:.3g}",
+                      rf"$B$ = {B:.3g} GeV cm$^2$g$^{{-1}}$  ($1/B$ = {1 / B:.3g})"]
+        self.add_fit_text(ax[1, 1], fit_lines, loc="upper right", name="ax[1, 1]")
 
         ax[1, 1].set_xlabel(r"$Q_{Seitz} r_l^{-1} \rho_l^{-1}$ [GeV cm$^2$ g$^{-1}$]", fontsize=16)
         ax[1, 1].set_xlim(1, 3.2)
@@ -2509,11 +2551,11 @@ class integrated_analysis():
 
         # compare to Drexel
         plt.tight_layout()
-        # plt.show()
-        if rate_cut==False:
-            plt.savefig(self.plot_path + f"gamma_rejection{self.volume_option}_{radi_source}_PSN_v2.pdf")
-        else:
-            plt.savefig(self.plot_path + f"gamma_rejection{self.volume_option}_{radi_source}_PSN_ratecut_v2.pdf")
+        plt.show()
+        # if rate_cut==False:
+        #     plt.savefig(self.plot_path + f"gamma_rejection{self.volume_option}_{radi_source}_PSN_v2.pdf")
+        # else:
+        #     plt.savefig(self.plot_path + f"gamma_rejection{self.volume_option}_{radi_source}_PSN_ratecut_v2.pdf")
         # if rate_cut==False:
         #     plt.savefig(self.plot_path + f"gamma_rejection{self.volume_option}_{radi_source}_PSN_v2.png")
         # else:
