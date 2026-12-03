@@ -1276,7 +1276,10 @@ if __name__ =="__main__":
     # RR= ReadRoot(doped=False, source="Cs")
     # parallel files after chunk_root_format.py (8 files x 10 chunks):
     # RR = ReadRoot(doped=False, source="cs137", parallel=True, num_chunks=40)
-    RR = ReadRoot(doped=True, source="cs137", parallel=True, num_chunks=40)
+    RR = ReadRoot(doped=True, source="co60", parallel=True, num_chunks=40)
+
+    RR = ReadRoot(doped=False, source="co60", parallel=True, num_chunks=40)
+
     # test_write()
 
     # find corrupted file entries
