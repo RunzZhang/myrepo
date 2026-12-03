@@ -1,29 +1,37 @@
-"""Compare the simulation pkl files that Wrapup_analysis_v4 and Wrapup_analysis_claude_v1 read,
-using the same quantities calculate_rejection_by_row_v2 takes from them.
+"""Compare two simulation outputs in sim_outputs/ (written by Custom_Claude/SN_plot_both.py), using
+the same quantities Wrapup_analysis_claude_v1.calculate_rejection_by_row_v2 takes from them.
 
-The left axis of gamma_rejection_plot_PSN_v3 is
+The left axis of gamma_rejection_plot_PSN_v3/v4 is
     Rejection Rate KeV = Clean Rate [mHz] / (Rate_factor * total primary energy [keV])
 so for the same experimental data the two plots differ by the ratio of
     Rate_factor * total primary energy        (pure pkl: [0] * [6][0])
 The right axis is set from the ratio KeV / Xenon Abs, which uses
     Rate_factor_doped * total Xe counts       (doped pkl: [0] * [2][0])
 
+Set the two configurations A and B below (same fields as a sim_matrix row in the Wrapup).
 Usage (on the Linux machine):  python compare_sim_pkl.py [volume]    (volume default "bulk")
 """
+import os
 import pickle
 import sys
 
-GR = "/lzdata/runzezhang/result/GR_sims/"
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import sim_naming
+
 volume = sys.argv[1] if len(sys.argv) > 1 else "bulk"
-T = 119.6
-FILES = {
-    "v4 (Custom)": {
-        "pure": GR + f"Cs{volume}_output_5E6_ERv2.pkl",
-        "doped": GR + f"Cs{volume}_doped_output_full_track.pkl"},
-    "claude_v1 (Custom_Claude)": {
-        "pure": GR + f"gamma/cs137/run_{T}K_nd/cs137{volume}_output_parallel_{T}K.pkl",
-        "doped": GR + f"gamma/cs137/run_{T}K_dp/cs137{volume}_doped_output_parallel_{T}K.pkl"},
+CONFIGS = {
+    "A: old jar, single": dict(source="Cs", jar="old", cut="old", parallel=False, temperature=119.6,
+                               N_nd=5e6, N_dp=1e8),
+    "B: new jar, parallel": dict(source="Cs", jar="new", cut="new", parallel=True, temperature=119.6,
+                                 N_nd=5e6, N_dp=1e8),
 }
+FILES = {}
+for label, c in CONFIGS.items():
+    FILES[label] = {
+        kind: sim_naming.output_path(c["source"], volume, c["jar"], c["cut"], c["parallel"],
+                                     c["temperature"], n, doped)
+        for kind, doped, n in (("pure", False, c["N_nd"]), ("doped", True, c["N_dp"]))
+    }
 
 res = {}
 for label, f in FILES.items():

@@ -3,8 +3,15 @@ import matplotlib.pyplot as plt
 import csv
 import numpy as np
 import os
+import sys
 import pickle
 from matplotlib.patches import Rectangle, Circle
+
+# shared folder / file naming (also used by Backgrounds/Wrapup_analysis_claude_v1.py)
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assistant_function"))
+import sim_naming
+
+
 class SN():
     # Bulk volume boundaries [mm] in G4 coordinates, used by region_cut() and draw_bulk_box()
     #   bulk_r : radius of the bulk cylinder
@@ -14,52 +21,39 @@ class SN():
         "old": {"bulk_r": 110.0, "bulk_z": (422.0, 592.0)},     # 170 mm bulk starting at z = 422
     }
 
-    def __init__(self, doped=False, source="Cs", volume="", geometry="new", num_chunks=120):
-        # problem no flexibity to Co/Barium/
-        # volume:   "" (all LAr), "bulk", "dome" or "bottom"; boundaries in region_cut()
-        # geometry: "new" (CAD jars, 2026-11 update) or "old" region boundaries
-        # num_chunks: parts 1..num_chunks are tried; missing parts are skipped
+    def __init__(self, doped=False, source="Cs", volume="", parallel=True, jar="new", cut="new",
+                 temperature=119.6, num_chunks=120):
+        # doped       : False = normal analysis, True = Xe-doped analysis
+        # source      : "Cs"/"cs137" or "Co"/"co60"
+        # volume      : "" (all LAr), "bulk", "dome" or "bottom"; boundaries in region_cut()
+        # parallel    : True = parallel runs (run_gamma.sh), False = single runs
+        # jar         : which simulation files are read: "new" (_new_jar folders for single runs)
+        #               or "old"; parallel runs exist only with "new"
+        # cut         : which region boundaries are applied: "new" or "old" (independent of jar,
+        #               e.g. jar="new", cut="old" to check the old cut on the new geometry)
+        # temperature : 119.6 by default; change to 116.7 by hand for the 116.7 K runs
+        # num_chunks  : parts 1..num_chunks are tried; missing parts are skipped
         # The number of simulated events and the source rates are set in read_files().
+        # Folders and output file names come from assistant_function/sim_naming.py.
         # v2: change back to 2 backgrounds but with finer definitions
         # v4 kill duplicated NRERs
         self.doped = doped
         self.source = source
         self.volume = volume
-        self.geometry = geometry
+        self.parallel = parallel
+        self.jar = jar
+        self.cut = cut
+        self.temperature = temperature
 
-        # ------------------------------------------------------------------
-        # Run configuration: set by hand for the dataset you analyse.
-        # base_path   : chunk folder with the part CSVs of the normal (non-doped) analysis
-        # doped_path  : chunk folder with the part CSVs of the doped analysis
-        # info_prefix : part CSV prefix, <info_prefix>_gamma_1E6_info_..._part<i>.csv
-        #               (readroot_list_gamma.py writes the source name, e.g. "cs137";
-        #                the old Cs runs use "Cs")
-        # pkl_path / pkl_tag / doped_pkl_tag : where the output .pkl goes and its name tag
-        # out_tag     : extra tag added to plot and txt file names ("" = none)
-        # ------------------------------------------------------------------
-        GR = "/lzdata/runzezhang/result/GR_sims/"
-        # new geometry, parallel run (run_gamma.sh), 119.6 K, non-doped:
-        self.base_path = GR + "gamma/cs137/run_119.6K_nd/chunked_root_files_cs137_parallel_ER/"
-        self.doped_path = GR + "gamma/cs137/run_119.6K_dp/chunked_root_files_cs137_parallel_shell/"
-        self.info_prefix = "cs137"
-        self.pkl_path = GR + "gamma/cs137/run_119.6K_nd/"
-        self.doped_pkl_path = GR + "gamma/cs137/run_119.6K_dp/"
-        self.pkl_tag = "parallel_119.6K"
-        self.doped_pkl_tag = "parallel_119.6K"
-        # new geometry, single run (new jar):
-        # self.base_path = GR + "chunked_root_files_Cs_5E6_ER_new_jar/"
-        # self.info_prefix = "Cs"; self.pkl_path = GR; self.pkl_tag = "5E6_ERv2_new_jar"
-        # old geometry, single run:            (use geometry="old")
-        # self.base_path = GR + f"chunked_root_files_{self.source}_5E6_ER/"
-        # self.doped_path = GR + f"chunked_root_files_{self.source}_1E8_shell/"
-        # self.info_prefix = "Cs"; self.pkl_path = GR; self.doped_pkl_path = GR
-        # self.pkl_tag = "5E6_ERv2"; self.doped_pkl_tag = "full_track"
+        # part CSV folders and file prefix (<info_prefix>_gamma_1E6_info_..._part<i>.csv)
+        self.base_path, self.doped_path, self.info_prefix = sim_naming.chunk_paths(
+            source, parallel, temperature, jar)
         self.base_path2 = self.base_path
         if self.doped:
             self.base_path = self.doped_path
-        self.out_tag = ""
+        self.out_tag = ""  # extra tag added to plot and txt file names ("" = none)
         print(f"reading {self.base_path} (prefix {self.info_prefix}); "
-              f"volume cut '{volume or 'all LAr'}' with {self.geometry}-geometry boundaries")
+              f"volume cut '{volume or 'all LAr'}' with {self.cut}-geometry boundaries")
 
         self.plot_path = '/lzdata/runzezhang/result/GR_sims/plot/'
         self.false_1 = "PN_false1.csv"
@@ -981,11 +975,11 @@ class SN():
         r2 = x ** 2 + y ** 2
         if self.volume == "":
             return pd.Series(True, index=df.index)
-        if self.geometry not in self.REGIONS:
-            raise ValueError(f"geometry must be 'new' or 'old', got '{self.geometry}'")
-        r_max = self.REGIONS[self.geometry]["bulk_r"]
-        z_lo, z_hi = self.REGIONS[self.geometry]["bulk_z"]
-        if self.geometry == "new":
+        if self.cut not in self.REGIONS:
+            raise ValueError(f"cut must be 'new' or 'old', got '{self.cut}'")
+        r_max = self.REGIONS[self.cut]["bulk_r"]
+        z_lo, z_hi = self.REGIONS[self.cut]["bulk_z"]
+        if self.cut == "new":
             cuts = {"dome": z > z_hi,
                     "bulk": (z > z_lo) & (z <= z_hi) & (r2 < r_max ** 2),
                     "bottom": z < z_lo}
@@ -1002,10 +996,10 @@ class SN():
         # x_axis = "r"  : R vs Z plot  -> rectangle 0..R_max, Z_low..Z_high
         #          "r2" : R^2 vs Z plot -> rectangle 0..R_max^2, Z_low..Z_high
         #          "xy" : X vs Y plot   -> circle of radius R_max around the axis
-        r_max = self.REGIONS[self.geometry]["bulk_r"]
-        z_lo, z_hi = self.REGIONS[self.geometry]["bulk_z"]
+        r_max = self.REGIONS[self.cut]["bulk_r"]
+        z_lo, z_hi = self.REGIONS[self.cut]["bulk_z"]
         kw = dict(fill=False, edgecolor="red", linewidth=1.5, linestyle="--",
-                  label=f"bulk ({self.geometry} geometry)")
+                  label=f"bulk ({self.cut} cut)")
         kw.update(style)
         if x_axis == "xy":
             patch = Circle((0.0, 0.0), r_max, **kw)
@@ -1016,6 +1010,24 @@ class SN():
             raise ValueError(f"x_axis must be 'r', 'r2' or 'xy', got '{x_axis}'")
         ax.add_patch(patch)
         return patch
+
+    def save_output(self, output_list, doped):
+        # Write a result .pkl to sim_naming.OUTPUT_DIR (read by Wrapup_analysis_claude_v1.py);
+        # parallel runs also keep a copy in their chunk folder.
+        # The name records source, volume, jar, cut, parallel/single, temperature and the number
+        # of simulated events used for the normalisation (G4_phot_gamma for doped, else
+        # G4_events_gamma), e.g. Cs_bulk_jarnew_cutnew_parallel_119K_5E6_nd.pkl
+        n_events = self.G4_phot_gamma if doped else self.G4_events_gamma
+        name = sim_naming.output_name(self.source, self.volume, self.jar, self.cut, self.parallel,
+                                      self.temperature, n_events, doped)
+        folders = [sim_naming.OUTPUT_DIR]
+        if self.parallel:
+            folders.append(self.doped_path if doped else self.base_path2)
+        for folder in folders:
+            os.makedirs(folder, exist_ok=True)
+            with open(os.path.join(folder, name), "wb") as f:
+                pickle.dump(output_list, f)
+            print("saved", os.path.join(folder, name))
 
     def print_event_numbers(self, df, name):
         # total simulated events (used in Rate_factor) and the event numbers seen in the parts
@@ -1431,8 +1443,7 @@ class SN():
 
         print("all vs primary counts", cumulative_threshold_per_scatter_array_all[0][0],cumulative_threshold_per_scatter_array_primary[0][0])
         # output form, rate facotr to mHz, enenrgy edges, counts above the bin edge, counts* counts above the bin edge
-        with open(self.pkl_path + f"{self.source}{self.volume}_output_{self.pkl_tag}.pkl", "wb") as f:
-            pickle.dump(output_list, f)
+        self.save_output(output_list, doped=False)
 
         # plot the graph
         if plot:
@@ -1672,8 +1683,7 @@ class SN():
         output_list = [Rate_factor, hist_array, cumulative_threshold_per_scatter_array[0],
                        cumulative_threshold_array[0]]
         # output form, rate facotr to mHz, enenrgy edges, counts above the bin edge, counts* counts above the bin edge
-        with open(self.doped_pkl_path + f"{self.source}{self.volume}_doped_output_{self.doped_pkl_tag}.pkl", "wb") as f:
-            pickle.dump(output_list, f)
+        self.save_output(output_list, doped=True)
 
         return total_counts, bins_kev
     
@@ -1943,12 +1953,12 @@ if __name__=="__main__":
     sn = SN(doped=False, source="Cs", volume="bulk")
     # sn = SN(doped=False, source="Cs", volume="dome")
     # sn = SN(doped=True, source="Cs", volume="")
-    # parallel files (8 files x 10 chunks):
-    # paths and the number of simulated events are set by hand in __init__ / read_files
-    sn = SN(doped=False, source="cs137", volume="bulk", geometry="new")
-    # sn = SN(doped=False, source="cs137", volume="", geometry="new")
-    # sn = SN(doped=True, source="cs137", volume="bulk", geometry="new")
-    # sn = SN(doped=True, source="cs137", volume="", geometry="new")
+    # defaults: parallel=True, jar="new", cut="new", temperature=119.6
+    # (folders from sim_naming.chunk_paths; numbers of simulated events set by hand in read_files)
+    # sn = SN(doped=True, source="Cs", volume="bulk")                                   # parallel, doped
+    # sn = SN(doped=False, source="Cs", volume="bulk", parallel=False)                  # single run, new jar
+    # sn = SN(doped=False, source="Cs", volume="bulk", parallel=False, jar="old", cut="old")  # single, old jar
+    # sn = SN(doped=False, source="Cs", volume="bulk", jar="new", cut="old")            # check: old cut on new jar
     #
     # sn = SN(doped=True, source="Co", volume="bulk")
     # sn = SN(doped=True, source="Co", volume="dome")

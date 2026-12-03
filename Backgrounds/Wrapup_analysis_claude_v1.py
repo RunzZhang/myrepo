@@ -1,12 +1,18 @@
-# Wrapup_analysis_claude_v1: copy of Wrapup_analysis_v4 for the parallel-run pipeline in Custom_Claude/.
-# Reads the *_parallel_{temperature}K.pkl sims from Custom_Claude/SN_plot_both.py (see self.sim_files) and writes its sim-dependent
-# outputs (rate/rejection csv, pressure-plot pkl, plots in plot/claude_v1/) under separate names, so v4 is untouched.
+# Wrapup_analysis_claude_v1: copy of Wrapup_analysis_v4 for the pipeline in Custom_Claude/.
+# Reads the simulation outputs that Custom_Claude/SN_plot_both.py writes to sim_outputs/ (which ones: self.sim_matrix)
+# and writes its sim-dependent outputs (rate/rejection csv, pressure-plot pkl, plots in plot/claude_v1/) under
+# separate names, so v4 is untouched.
 import pandas as pd
 import matplotlib.pyplot as plt
 import csv
 import numpy as np
 import os
+import sys
 import pickle
+
+# shared folder / file naming (also used by Custom_Claude/SN_plot_both.py)
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assistant_function"))
+import sim_naming
 from scipy.optimize import curve_fit
 import math
 from scipy.stats import norm
@@ -15,26 +21,28 @@ from matplotlib.legend_handler import HandlerTuple
 from matplotlib.lines import Line2D
 
 class integrated_analysis():
-    def __init__(self, volume="", sim_temperature=119.6):
-        # sim_temperature: temperature of the parallel sims (run_{T}K_nd / run_{T}K_dp folders)
-        self.sim_temperature = sim_temperature
+    def __init__(self, volume=""):
         self.output_path = '/data/runzezhang/result/gamma_rejection/'
         self.plot_path = '/data/runzezhang/result/gamma_rejection/plot/claude_v1/'
         os.makedirs(self.plot_path, exist_ok=True)
         # self.Co_sim_path  ='/lzdata/runzezhang/result/GR_sims/Co_output_5E6.pkl'
         # self.Cs_sim_path = '/lzdata/runzezhang/result/GR_sims/Cs_output_5E6.pkl'
         self.base_path = "/lzdata/runzezhang/result/GR_sims/"
-        # Sim pkl files written by Custom_Claude/SN_plot_both.py, per source (set by hand).
-        #   pure  : write_sims_results        -> pkl_path + {source}{volume}_output_{pkl_tag}.pkl
-        #   doped : write_doped_sims_results_v2 -> doped_pkl_path + {source}{volume}_doped_output_{doped_pkl_tag}.pkl
-        # {volume} is filled in with the volume option ("", "bulk", "dome").
-        # Sources not listed here use the older v4 files (GR_sims/{source}{volume}_output_5E6_ERv2.pkl
-        # and GR_sims/{source}{volume}_doped_output_full_track.pkl).
-        T = self.sim_temperature
-        run = self.base_path + f"gamma/cs137/run_{T}K_"
-        self.sim_files = {
-            "Cs": {"pure": run + "nd/cs137{volume}" + f"_output_parallel_{T}K.pkl",
-                   "doped": run + "dp/cs137{volume}" + f"_doped_output_parallel_{T}K.pkl"},
+        # Which simulation output each source uses (one row per source, set by hand).
+        # The files are the ones Custom_Claude/SN_plot_both.py writes to sim_naming.OUTPUT_DIR; each row must
+        # match the settings that SN run used:
+        #   jar         : "new" / "old"   simulation files read
+        #   cut         : "new" / "old"   region boundaries applied
+        #   parallel    : True / False    parallel (run_gamma.sh) or single run
+        #   temperature : 119.6 by default; change to 116.7 by hand if needed
+        #   N_nd, N_dp  : simulated events of the non-doped / doped run (G4_events_gamma / G4_phot_gamma in SN)
+        # The volume comes from the volume option of this class. Sources without a row are skipped:
+        # add or remove a row to include or drop a source.
+        self.sim_matrix = {
+            "Cs": dict(jar="new", cut="new", parallel=True, temperature=119.6,  # 119.6 default; 116.7 if needed
+                       N_nd=5e6, N_dp=1e8),
+            # "Co": dict(jar="old", cut="old", parallel=False, temperature=119.6,  # 119.6 default; 116.7 if needed
+            #            N_nd=5e6, N_dp=1e8),
         }
         self.color_code = {"Cs": "green", "Co": "cyan", "Ba": "orange", "Th": "brown", "Hot_Cs": "gray"}
         self.N_cut = 5
@@ -223,18 +231,25 @@ class integrated_analysis():
         # for exp_name in self.backgrounds_exp_raw_path:
         #     self.Bkg_exp_sorted_path.append(self.output_path + exp_name + "_sorted.csv")
 
+        # sources without a row in self.sim_matrix are skipped: remove them, so no later function
+        # tries to use their (missing) simulation
+        skipped = [s for s in self.gamma_source_group if s not in self.sim_matrix]
+        for s in skipped:
+            del self.gamma_source_group[s]
+        if skipped:
+            print("no row in sim_matrix, skipped:", skipped)
+        unused = [s for s in self.sim_matrix if s not in self.gamma_source_group]
+        if unused:
+            print(f"sim_matrix rows with no experiment data for volume '{self.volume_option}', unused:", unused)
+
         # source data
         for source, source_config in self.gamma_source_group.items():
-            # print
-
-            # sim pkl files: the parallel runs set in self.sim_files, otherwise the older v4 files
-            if source in self.sim_files:
-                source_config["sim"]["pure_address"] = self.sim_files[source]["pure"].format(volume=self.volume_option)
-                source_config["sim"]["doped_address"] = self.sim_files[source]["doped"].format(volume=self.volume_option)
-            else:
-                source_config["sim"]["pure_address"] = self.base_path + source + self.volume_option + "_output_5E6_ERv2.pkl"
-                source_config["sim"][
-                    "doped_address"] = self.base_path + source + self.volume_option + "_doped_output_full_track.pkl"
+            # sim pkl files written by SN_plot_both.py (names from sim_naming, settings from sim_matrix)
+            row = self.sim_matrix[source]
+            for kind, doped, n_events in (("pure", False, row["N_nd"]), ("doped", True, row["N_dp"])):
+                source_config["sim"][f"{kind}_address"] = sim_naming.output_path(
+                    source, self.volume_option, row["jar"], row["cut"], row["parallel"],
+                    row["temperature"], n_events, doped)
             print(f"{source} sims: pure  {source_config['sim']['pure_address']}")
             print(f"{source} sims: doped {source_config['sim']['doped_address']}")
 
@@ -5605,7 +5620,7 @@ class cross_plot_fiducial_volumes():
 if __name__ == "__main__":
     # IA = integrated_analysis(volume="")
     # IA =  integrated_analysis(volume="dome")
-    IA = integrated_analysis(volume="bulk", sim_temperature=119.6)
+    IA = integrated_analysis(volume="bulk")   # simulation files: see sim_matrix in __init__
     # test = test_csv()
     # plot = cross_plot_fiducial_volumes(pressure_plot=True)
     # plot = cross_plot_fiducial_volumes(pressure_plot=False)
