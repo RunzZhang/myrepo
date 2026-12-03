@@ -206,14 +206,14 @@ class integrated_analysis():
         # self.gamma_rejection_plot_v3()
 
         # self.gamma_rejection_plot_PSN_full_panel_v2(rate_cut=True, plot_fitting=True)
-        self.gamma_rejection_plot_PSN_full_panel_v2(rate_cut=True, radi_source="Co", plot_fitting=True)
+        # self.gamma_rejection_plot_PSN_full_panel_v2(rate_cut=True, radi_source="Co", plot_fitting=True)
         # self.gamma_rejection_plot_output(pressure_plot=True)
         # self.gamma_rejection_plot_output()
 
         # self.gamma_rejection_plot_PSN_v3(rate_cut=True, radi_source="Cs", plot_fitting=False)
         # self.gamma_rejection_plot_PSN_v3(rate_cut=True, radi_source="Cs", plot_fitting=True)
         # self.gamma_rejection_plot_PSN_v4(rate_cut=True, radi_source="Cs", plot_fitting=True)
-        # self.gamma_rejection_plot_PSN_v4(rate_cut=True, radi_source="Co", plot_fitting=True)
+        self.gamma_rejection_plot_PSN_v4(rate_cut=True, radi_source="Co", plot_fitting=True)
         # self.gamma_rejection_plot_PSN_v3_PICOonly(rate_cut=True, radi_source="Cs", plot_fitting=False)
 
 
@@ -3043,9 +3043,9 @@ class integrated_analysis():
 
     def gamma_rejection_plot_PSN_v4(self, rate_cut=False, radi_source="Cs", plot_fitting=True):
         # v4 = v3 with: a light border around the legend (top right, smaller font, compact),
-        # the last SBC upper limit drawn down to the bottom of the plot, upper limits shown as a
-        # square with a plain downward line (no arrowhead), a bold purple "SBC Data" label
-        # (position set by sbc_label_xy), and inward ticks
+        # upper limits shown as a square with a plain line down to the bottom edge of the plot
+        # (no arrowhead), a bold purple "SBC Data" label (position set by sbc_label_xy), and
+        # inward ticks
         # print Q vs per keV and Eion per interaction
 
         if radi_source == "Cs":
@@ -3211,9 +3211,7 @@ class integrated_analysis():
         ax.errorbar(
             self.df_Cs_116_plot_uplimit["Seitz Threshold [keV]"],
             self.df_Cs_116_plot_uplimit["Rejection Rate KeV[/keV]"],
-            # upper limit: square + plain line downward (no arrowhead); lower error only
-            yerr=[0.7 * self.df_Cs_116_plot_uplimit["Rejection Rate KeV[/keV]"],
-                  0.0 * self.df_Cs_116_plot_uplimit["Rejection Rate KeV[/keV]"]],
+            # upper limit: square only; its line to the bottom of the plot is drawn after set_ylim
             marker='s',  # 's' for square
             markersize=8,
             linestyle='none',
@@ -3224,9 +3222,7 @@ class integrated_analysis():
         ax.errorbar(
             self.df_Cs_119_plot_uplimit["Seitz Threshold [keV]"],
                 self.df_Cs_119_plot_uplimit["Rejection Rate KeV[/keV]"],
-            # upper limit: square + plain line downward (no arrowhead); lower error only
-            yerr=[0.7 * self.df_Cs_119_plot_uplimit["Rejection Rate KeV[/keV]"],
-                  0.0 * self.df_Cs_119_plot_uplimit["Rejection Rate KeV[/keV]"]],
+            # upper limit: square only; its line to the bottom of the plot is drawn after set_ylim
             marker='s',  # 's' for square
             markersize=8,
             linestyle='none',
@@ -3253,23 +3249,24 @@ class integrated_analysis():
         # ax.set_ylim(2e-11, 1e-4)
         ax.set_ylim(8e-13, 8e-6)
 
-        # last SBC upper limit (highest Seitz threshold of both temperatures, among the points
-        # visible in the plot): extend its line from the point down to the bottom of the plot
-        x_lo, x_hi = ax.get_xlim()
-        y_lo, y_hi = ax.get_ylim()
-        visible_uplimits = []
+        # every SBC upper limit: a line from the point down to the bottom edge of the plot.
+        # The lower end is given in axes coordinates (0 = bottom edge), so the line always reaches
+        # the bottom whatever the y scale or limits; it is clipped to the plot area.
+        def uplimit_to_bottom(x, y, color):
+            line = ax.annotate("", xy=(x, 0), xycoords=("data", "axes fraction"),
+                               xytext=(x, y), textcoords="data",
+                               arrowprops=dict(arrowstyle="-", color=color, linewidth=1.5,
+                                               shrinkA=0, shrinkB=0),
+                               zorder=1)
+            line.arrow_patch.set_clip_path(ax.patch)
+
+        n_uplimits = 0
         for df_u, color in [(self.df_Cs_116_plot_uplimit, "tab:brown"), (self.df_Cs_119_plot_uplimit, "tab:green")]:
-            x_u = df_u["Seitz Threshold [keV]"]
-            y_u = df_u["Rejection Rate KeV[/keV]"]
-            shown = df_u[x_u.between(x_lo, x_hi) & (y_u > y_lo) & (y_u < y_hi)]
-            for _, row in shown.iterrows():
-                visible_uplimits.append((row["Seitz Threshold [keV]"], row["Rejection Rate KeV[/keV]"], color))
-        if visible_uplimits:
-            x_last, y_last, color_last = max(visible_uplimits, key=lambda p: p[0])
-            print(f"extending the last SBC upper limit at {x_last:.3g} keV ({y_last:.3g} /keV) to the bottom")
-            ax.vlines(x_last, y_lo, y_last, color=color_last, linewidth=1.5, zorder=1)
-        else:
-            print("no SBC upper limit inside the plot range; nothing extended")
+            for x_u, y_u in zip(df_u["Seitz Threshold [keV]"], df_u["Rejection Rate KeV[/keV]"]):
+                if np.isfinite(x_u) and np.isfinite(y_u) and y_u > 0:
+                    uplimit_to_bottom(x_u, y_u, color)
+                    n_uplimits += 1
+        print(f"{n_uplimits} SBC upper limits drawn down to the bottom of the plot")
         ax.set_ylabel("Probability per energy deposited (events/keV) ", fontsize=fs_label)
         ax.set_yscale("log")
         ax.yaxis.label.set_color("red")
