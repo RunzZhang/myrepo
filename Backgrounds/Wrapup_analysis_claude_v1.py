@@ -1791,15 +1791,19 @@ class integrated_analysis():
         plt.tight_layout()
         plt.savefig(self.plot_path + "Time_stability_updated.pdf")
 
-    def add_fit_text(self, ax, lines, loc="upper right", name="", fontsize=13):
-        # Show fit parameters in a small box inside a panel and print them to the console.
-        # loc: matplotlib corner name, e.g. "upper right", "lower left", "center right".
-        from matplotlib.offsetbox import AnchoredText
-        text = "\n".join(lines)
-        box = AnchoredText(text, loc=loc, frameon=True, prop=dict(fontsize=fontsize))
-        box.patch.set(facecolor="white", edgecolor="lightgray", alpha=0.9)
-        ax.add_artist(box)
-        print(f"fit parameters {name}:", " | ".join(lines))
+    def add_fit_text(self, ax, lines, loc="upper right", name="", fontsize=13, on_plot=False):
+        # Print the fit parameters of a panel to the terminal.
+        # on_plot=True also shows them in a small box inside the panel at loc
+        # (matplotlib corner name, e.g. "upper right", "lower left", "center right").
+        plain = [l.replace("$", "").replace("\\,", " ") for l in lines]  # without the plot formatting
+        print(f"fit parameters {name}:")
+        for l in plain:
+            print("   ", l)
+        if on_plot:
+            from matplotlib.offsetbox import AnchoredText
+            box = AnchoredText("\n".join(lines), loc=loc, frameon=True, prop=dict(fontsize=fontsize))
+            box.patch.set(facecolor="white", edgecolor="lightgray", alpha=0.9)
+            ax.add_artist(box)
 
     def gamma_rejection_plot_PSN_v2(self, rate_cut=False, radi_source="Cs", plot_fitting=True):
         # print Q vs per keV and Eion per interaction
