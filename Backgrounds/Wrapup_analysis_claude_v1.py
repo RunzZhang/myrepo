@@ -1793,11 +1793,13 @@ class integrated_analysis():
 
     def sbc_fit_lines(self, result, a_unit, b_unit, inv_b_unit):
         # Lines describing an SBC fit y = a exp(-b x) from fit_combination, with 1-sigma uncertainties:
-        # a with its symmetric error and, in brackets, the asymmetric errors of the log fit; b; and 1/b.
+        # a as a factor 10^(+/- sigma) (the fit is linear in log a, so its error is a factor) with the
+        # same asymmetric error in absolute numbers in brackets; b; and 1/b.
         a, b, err = result[0], result[1], result[4]
         return [
             r"SBC: $y = a\,e^{-b x}$",
-            f"$a$ = {a:.3g} +/- {err['sigma_a']:.2g} (+{err['sigma_a_plus']:.2g} / -{err['sigma_a_minus']:.2g}) {a_unit}",
+            f"$a$ = {a:.3g} x 10^(+/-{err['sigma_log10_a']:.2g})  "
+            f"(+{err['sigma_a_plus']:.2g} / -{err['sigma_a_minus']:.2g}) {a_unit}",
             f"$b$ = {b:.3g} +/- {err['sigma_b']:.2g} {b_unit}",
             f"$1/b$ = {err['inv_b']:.3g} +/- {err['sigma_inv_b']:.2g} {inv_b_unit}",
         ]
@@ -5133,6 +5135,7 @@ class integrated_analysis():
             sigma_a = np.sqrt(pcov_scatter[0, 0])
             sigma_b = np.sqrt(pcov_scatter[1, 1])
             fit_errors = {"sigma_a": sigma_a, "sigma_a_plus": sigma_a, "sigma_a_minus": sigma_a,
+                          "sigma_log10_a": sigma_a / (a_fit_scatter * np.log(10)),  # linearised
                           "sigma_b": sigma_b, "inv_b": 1.0 / b_fit_scatter,
                           "sigma_inv_b": sigma_b / b_fit_scatter ** 2}
         else:
@@ -5197,6 +5200,7 @@ class integrated_analysis():
             y_fitted_scatter = self.exp_func(x_fitted_scatter, a_fit_scatter, b_fit_scatter)
             # 1-sigma uncertainties of the log-linear fit (computed above)
             fit_errors = {"sigma_a": sigma_a_sym, "sigma_a_plus": delta_a_plus, "sigma_a_minus": delta_a_minus,
+                          "sigma_log10_a": sigma_c / np.log(10),  # a = a x 10^(+/- sigma_log10_a)
                           "sigma_b": sigma_b_scatter, "inv_b": inv_b_fit_scatter,
                           "sigma_inv_b": sigma_inv_b_scatter}
 
