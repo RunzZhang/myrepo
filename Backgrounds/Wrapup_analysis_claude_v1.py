@@ -204,9 +204,9 @@ class integrated_analysis():
         # self.bkg_subtracted_analysis(plot=True)
         #
         # self.gamma_rejection_plot_v3()
-        # self.gamma_rejection_plot_PSN_v2()
-        self.gamma_rejection_plot_PSN_v2(rate_cut=True, plot_fitting=True)
-        # self.gamma_rejection_plot_PSN_v2(rate_cut=True, radi_source="Co", plot_fitting=False)
+
+        self.gamma_rejection_plot_PSN_fulL_panel_v2(rate_cut=True, plot_fitting=True)
+        # self.gamma_rejection_plot_PSN_fulL_panel_v2(rate_cut=True, radi_source="Co", plot_fitting=False)
         # self.gamma_rejection_plot_output(pressure_plot=True)
         # self.gamma_rejection_plot_output()
 
@@ -1805,7 +1805,7 @@ class integrated_analysis():
             box.patch.set(facecolor="white", edgecolor="lightgray", alpha=0.9)
             ax.add_artist(box)
 
-    def gamma_rejection_plot_PSN_v2(self, rate_cut=False, radi_source="Cs", plot_fitting=True):
+    def gamma_rejection_plot_PSN_full_panel_v2(self, rate_cut=False, radi_source="Cs", plot_fitting=True):
         # print Q vs per keV and Eion per interaction
 
         if radi_source == "Cs":
@@ -2556,14 +2556,14 @@ class integrated_analysis():
         # compare to Drexel
         plt.tight_layout()
         plt.show()
-        # if rate_cut==False:
-        #     plt.savefig(self.plot_path + f"gamma_rejection{self.volume_option}_{radi_source}_PSN_v2.pdf")
-        # else:
-        #     plt.savefig(self.plot_path + f"gamma_rejection{self.volume_option}_{radi_source}_PSN_ratecut_v2.pdf")
-        # if rate_cut==False:
-        #     plt.savefig(self.plot_path + f"gamma_rejection{self.volume_option}_{radi_source}_PSN_v2.png")
-        # else:
-        #     plt.savefig(self.plot_path + f"gamma_rejection{self.volume_option}_{radi_source}_PSN_ratecut_v2.png")
+        if rate_cut==False:
+            plt.savefig(self.plot_path + f"gamma_rejection{self.volume_option}_{radi_source}_PSN_fulL_panel_v2_.pdf")
+        else:
+            plt.savefig(self.plot_path + f"gamma_rejection{self.volume_option}_{radi_source}_PSN_ratecut_fulL_panel_v2.pdf")
+        if rate_cut==False:
+            plt.savefig(self.plot_path + f"gamma_rejection{self.volume_option}_{radi_source}_PSN_fulL_panel_v2.png")
+        else:
+            plt.savefig(self.plot_path + f"gamma_rejection{self.volume_option}_{radi_source}_PSN_ratecut_fulL_panel_v2.png")
 
 
     def gamma_rejection_plot_PSN_v3(self, rate_cut=False, radi_source="Cs", plot_fitting=True):
