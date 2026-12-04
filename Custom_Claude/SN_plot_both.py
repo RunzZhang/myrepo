@@ -17,7 +17,7 @@ class SN():
     #   bulk_r : radius of the bulk cylinder
     #   bulk_z : (bottom, top) of the bulk; the dome is above the top, the bottom region below
     REGIONS = {
-        "new": {"bulk_r": 110.0, "bulk_z": (396.42, 566.42)},   # CAD jars, 2026-11 update
+        "new": {"bulk_r": 110.0, "bulk_z": (405.9, 566.42)},   # CAD jars, 2026-11 update
         "old": {"bulk_r": 110.0, "bulk_z": (422.0, 592.0)},     # 170 mm bulk starting at z = 422
     }
 
@@ -1958,8 +1958,8 @@ if __name__=="__main__":
     # sn = SN(doped=True, source="Cs", volume="bulk")                                   # parallel, doped
     # sn = SN(doped=False, source="Cs", volume="bulk", parallel=False)                  # single run, new jar
     # sn = SN(doped=False, source="Cs", volume="bulk", parallel=False, jar="old", cut="old")  # single, old jar
-    # sn = SN(doped=False, source="Cs", volume="bulk", jar="new", cut="new")            # check: old cut on new jar
-    # sn = SN(doped=True, source="Cs", volume="bulk", jar="new", cut="new")
+    sn = SN(doped=False, source="Cs", volume="bulk", jar="new", cut="new")            # check: old cut on new jar
+    sn = SN(doped=True, source="Cs", volume="bulk", jar="new", cut="new")
 
     sn = SN(doped=False, source="Co", volume="bulk", jar="new", cut="new")  # check: old cut on new jar
     sn = SN(doped=True, source="Co", volume="bulk", jar="new", cut="new")
