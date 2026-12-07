@@ -1958,8 +1958,8 @@ if __name__=="__main__":
     # sn = SN(doped=True, source="Cs", volume="bulk")                                   # parallel, doped
     # sn = SN(doped=False, source="Cs", volume="bulk", parallel=False)                  # single run, new jar
     # sn = SN(doped=False, source="Cs", volume="bulk", parallel=False, jar="old", cut="old")  # single, old jar
-    sn = SN(doped=False, source="Cs", volume="bulk", jar="new", cut="new")            # check: old cut on new jar
-    sn = SN(doped=True, source="Cs", volume="bulk", jar="new", cut="new")
+    # sn = SN(doped=False, source="Cs", volume="bulk", jar="new", cut="new")            # check: old cut on new jar
+    # sn = SN(doped=True, source="Cs", volume="bulk", jar="new", cut="new")
 
     sn = SN(doped=False, source="Co", volume="bulk", jar="new", cut="new")  # check: old cut on new jar
     sn = SN(doped=True, source="Co", volume="bulk", jar="new", cut="new")
