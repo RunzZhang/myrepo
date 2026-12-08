@@ -3415,6 +3415,13 @@ class integrated_analysis():
         if plot_fitting:
             print(f"at x = {x_eval} keV: SBC best fit {a2 * np.exp(-b2 * x_eval)*SCALE_FACTOR:.3g} /K photo")
 
+            for T, table in (("116.7 K", thermal_116_table), ("119.6 K", thermal_119_table)):
+                Q = self.interpolate_all_keys_vectorized("Seitz Threshold [keV]", np.array([3.1]), table)[
+                    "Q_rl-1_rhol-1 [GeVcm**2 g-1]"][0]
+                drexel = 58 * np.exp(-Q / 0.287)
+                sbc = result_Q2_xe[0] * np.exp(-result_Q2_xe[1] * Q)
+                print(T, "Q =", Q, "Drexel/SBC =", drexel / sbc)
+
             # ax[0, 0].plot(SBC_Q_list, SBC_keV_list, label="SBC Best Fit", color="black")
 
         # fitting parameter
