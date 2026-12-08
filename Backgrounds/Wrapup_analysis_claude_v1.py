@@ -3404,6 +3404,7 @@ class integrated_analysis():
 
             )
 
+        # simple test
         # values at Seitz threshold x_eval [keV], in left-axis units (events/keV):
         # the two edges of the Drexel band and their average, and the SBC best fit
         x_eval = 3.1
