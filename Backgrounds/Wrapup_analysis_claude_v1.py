@@ -3581,16 +3581,16 @@ class integrated_analysis():
             ax.text((box.x0 + box.x1) / 2, box.y1 + 0.01, "SBC Data", transform=ax.transAxes,
                     ha="center", va="bottom", zorder=5, **sbc_label_style)
 
-        plt.show()
+        # plt.show()
         plt.rcParams.update(rc_before)  # back to the style used by the other plots
-        # if rate_cut==False:
-        #     plt.savefig(self.plot_path + f"gamma_rejection{self.volume_option}_{radi_source}_PSN_new_geo.pdf")
-        # else:
-        #     plt.savefig(self.plot_path + f"gamma_rejection{self.volume_option}_{radi_source}_PSN_ratecut_new_geo.pdf")
-        # if rate_cut==False:
-        #     plt.savefig(self.plot_path + f"gamma_rejection{self.volume_option}_{radi_source}_PSN_new_geo.png")
-        # else:
-        #     plt.savefig(self.plot_path + f"gamma_rejection{self.volume_option}_{radi_source}_PSN_ratecut_new_geo.png")
+        if rate_cut==False:
+            plt.savefig(self.plot_path + f"gamma_rejection{self.volume_option}_{radi_source}_PSN_new_geo.pdf")
+        else:
+            plt.savefig(self.plot_path + f"gamma_rejection{self.volume_option}_{radi_source}_PSN_ratecut_new_geo.pdf")
+        if rate_cut==False:
+            plt.savefig(self.plot_path + f"gamma_rejection{self.volume_option}_{radi_source}_PSN_new_geo.png")
+        else:
+            plt.savefig(self.plot_path + f"gamma_rejection{self.volume_option}_{radi_source}_PSN_ratecut_new_geo.png")
     def gamma_rejection_plot_PSN_v3_PICOonly(self, rate_cut=False, radi_source="Cs", plot_fitting=True):
         # print Q vs per keV and Eion per interaction
 
