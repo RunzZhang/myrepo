@@ -2542,22 +2542,22 @@ class integrated_analysis():
         ax[1, 1].plot(x_drexel, y_drexel,
                       color="black", linestyle='--', label="Drexel Best Fit")
         # fit parameters, x in GeV cm^2 g^-1, y per xenon K-shell photoabsorption (no unit)
-        fit_lines = []
-        if plot_fitting:
-            fit_lines += self.sbc_fit_lines(result_Q2_xe, "", "g GeV$^{-1}$cm$^{-2}$",
-                                            "GeV cm$^2$g$^{-1}$")
-        fit_lines += [r"Drexel: $y = A\,e^{-x/B}$",
-                      rf"$A$ = {A:.3g}",
-                      rf"$B$ = {B:.3g} GeV cm$^2$g$^{{-1}}$  ($1/B$ = {1 / B:.3g})",
-                      "(published fit; no uncertainty given here)"]
-        self.add_fit_text(ax[1, 1], fit_lines, loc="upper right", name="ax[1, 1]")
-        # values of the two curves of this panel at one x (Q r^-1 rho^-1), per Xe absorption
-        x_check = 3.2
-        drexel_at_x = A * np.exp(-x_check / B)
-        print(f"ax[1, 1] at x = {x_check}: Drexel {drexel_at_x:.4g}")
-        if plot_fitting:
-            sbc_at_x = result_Q2_xe[0] * np.exp(-result_Q2_xe[1] * x_check)
-            print(f"ax[1, 1] at x = {x_check}: SBC best fit {sbc_at_x:.4g}, Drexel / SBC = {drexel_at_x / sbc_at_x:.4g}")
+        # fit_lines = []
+        # if plot_fitting:
+        #     fit_lines += self.sbc_fit_lines(result_Q2_xe, "", "g GeV$^{-1}$cm$^{-2}$",
+        #                                     "GeV cm$^2$g$^{-1}$")
+        # fit_lines += [r"Drexel: $y = A\,e^{-x/B}$",
+        #               rf"$A$ = {A:.3g}",
+        #               rf"$B$ = {B:.3g} GeV cm$^2$g$^{{-1}}$  ($1/B$ = {1 / B:.3g})",
+        #               "(published fit; no uncertainty given here)"]
+        # self.add_fit_text(ax[1, 1], fit_lines, loc="upper right", name="ax[1, 1]")
+        # # values of the two curves of this panel at one x (Q r^-1 rho^-1), per Xe absorption
+        # x_check = 3.2
+        # drexel_at_x = A * np.exp(-x_check / B)
+        # print(f"ax[1, 1] at x = {x_check}: Drexel {drexel_at_x:.4g}")
+        # if plot_fitting:
+        #     sbc_at_x = result_Q2_xe[0] * np.exp(-result_Q2_xe[1] * x_check)
+        #     print(f"ax[1, 1] at x = {x_check}: SBC best fit {sbc_at_x:.4g}, Drexel / SBC = {drexel_at_x / sbc_at_x:.4g}")
 
         ax[1, 1].set_xlabel(r"$Q_{Seitz} r_l^{-1} \rho_l^{-1}$ [GeV cm$^2$ g$^{-1}$]", fontsize=16)
         ax[1, 1].set_xlim(1, 3.2)
@@ -3050,9 +3050,9 @@ class integrated_analysis():
 
     def gamma_rejection_plot_PSN_v4(self, rate_cut=False, radi_source="Cs", plot_fitting=True):
         # v4 = v3 with: a light border around the legend (top right, smaller font, compact),
-        # upper limits shown as a square with a plain line down to the bottom edge of the plot
-        # (no arrowhead), a bold purple "SBC Data" label (position set by sbc_label_xy), and
-        # inward ticks
+        # data points as circles with capped error bars, upper limits (points compatible with zero)
+        # as a capped bar from their +1 sigma value down to the bottom edge of the plot, a bold
+        # purple "SBC Data" label (position set by sbc_label_xy), and inward ticks
         # print Q vs per keV and Eion per interaction
 
         if radi_source == "Cs":
@@ -3124,8 +3124,8 @@ class integrated_analysis():
 
         self.df_Cs_116_plot_valid = self.concat_PT_condition(self.df_Cs_116_plot, upperlimit=False)
         self.df_Cs_119_plot_valid = self.concat_PT_condition(self.df_Cs_119_plot, upperlimit=False)
-        self.df_Cs_116_plot_uplimit = self.concat_PT_condition(self.df_Cs_116_plot, upperlimit=True, keep=False)
-        self.df_Cs_119_plot_uplimit = self.concat_PT_condition(self.df_Cs_119_plot, upperlimit=True, keep=False)
+        self.df_Cs_116_plot_uplimit = self.concat_PT_condition(self.df_Cs_116_plot, upperlimit=True, keep=False, one_sigma=True)
+        self.df_Cs_119_plot_uplimit = self.concat_PT_condition(self.df_Cs_119_plot, upperlimit=True, keep=False, one_sigma=True)
         # self.df_Cs_116_plot = self.concat_PT_condition(self.df_Cs_116_plot)
         # self.df_Cs_119_plot = self.concat_PT_condition(self.df_Cs_119_plot)
 
@@ -3172,13 +3172,15 @@ class integrated_analysis():
         fs_legend = 14   # legend
 
         # legend position: matplotlib loc string, e.g. 'lower left', 'upper right'
+        marker_size = 8  # data points (circles)
+        cap_size = 4     # half-width of the error-bar caps [pt]; also used for the upper-limit bars
         legend_loc = 'lower left'
         # "SBC Data" label: position in axes coordinates (0, 0) = bottom left, (1, 1) = top right,
         # and which side of the text sits at that point. sbc_label_xy = None puts it centred
         # above the legend box instead.
         sbc_label_xy = (0.75, 0.85)                   # centre of the label
         sbc_label_ha, sbc_label_va = "center", "center"
-        sbc_label_style = dict(fontsize=27, fontweight="bold", color="purple")
+        sbc_label_style = dict(fontsize=27, color="purple")
         fig, ax = plt.subplots(  figsize=(8, 6))
 
         # Plot Cs 116K ONCE on the left axis
@@ -3189,8 +3191,9 @@ class integrated_analysis():
             self.df_Cs_116_plot_valid["Rejection Rate KeV[/keV]"],
             yerr=self.df_Cs_116_plot_valid["Rejection Sigma KeV[/keV]"],
             # label="SBC (Ar+CF$_4$+Xe) 116.7 K",
-            fmt='s',
-            markersize=8,
+            fmt='o',
+            markersize=marker_size,
+            capsize=cap_size,
             color="tab:brown"  # Give datasets distinct colors
         )
 
@@ -3200,8 +3203,9 @@ class integrated_analysis():
             self.df_Cs_119_plot_valid["Rejection Rate KeV[/keV]"],
             yerr=self.df_Cs_119_plot_valid["Rejection Sigma KeV[/keV]"],
             # label="SBC (Ar+CF$_4$+Xe) 119.6 K",
-            fmt='s',
-            markersize=8,
+            fmt='o',
+            markersize=marker_size,
+            capsize=cap_size,
             color="tab:green"
         )
 
@@ -3215,27 +3219,8 @@ class integrated_analysis():
         #     color="tab:brown"
         # )
 
-        ax.errorbar(
-            self.df_Cs_116_plot_uplimit["Seitz Threshold [keV]"],
-            self.df_Cs_116_plot_uplimit["Rejection Rate KeV[/keV]"],
-            # upper limit: square only; its line to the bottom of the plot is drawn after set_ylim
-            marker='s',  # 's' for square
-            markersize=8,
-            linestyle='none',
-            color="tab:brown",
-            capsize=0,
-        )
-
-        ax.errorbar(
-            self.df_Cs_119_plot_uplimit["Seitz Threshold [keV]"],
-                self.df_Cs_119_plot_uplimit["Rejection Rate KeV[/keV]"],
-            # upper limit: square only; its line to the bottom of the plot is drawn after set_ylim
-            marker='s',  # 's' for square
-            markersize=8,
-            linestyle='none',
-            color="tab:green",
-            capsize=0,
-        )
+        # upper limits (points compatible with zero) are drawn after set_ylim, as a bar from
+        # their +1 sigma value to the bottom of the plot
 
         # Plot Cs 119K ONCE on the left axis
         # ax.plot(
@@ -3256,8 +3241,10 @@ class integrated_analysis():
         # ax.set_ylim(2e-11, 1e-4)
         ax.set_ylim(8e-13, 8e-6)
 
-        # every SBC upper limit: a line from the point down to the bottom edge of the plot.
-        # The lower end is given in axes coordinates (0 = bottom edge), so the line always reaches
+        # every SBC upper limit (a point compatible with zero): a vertical bar that starts at its
+        # +1 sigma value (y, from concat_PT_condition(one_sigma=True)), with a cap there like the
+        # error bars, and runs off the bottom of the plot. No marker: the central value is not shown.
+        # The lower end is given in axes coordinates (0 = bottom edge), so the bar always reaches
         # the bottom whatever the y scale or limits; it is clipped to the plot area.
         def uplimit_to_bottom(x, y, color):
             line = ax.annotate("", xy=(x, 0), xycoords=("data", "axes fraction"),
@@ -3266,6 +3253,9 @@ class integrated_analysis():
                                                shrinkA=0, shrinkB=0),
                                zorder=1)
             line.arrow_patch.set_clip_path(ax.patch)
+            # cap at the +1 sigma value ("_" marker: its size is the full width, capsize is half)
+            ax.plot([x], [y], marker="_", markersize=2 * cap_size, markeredgewidth=1.5,
+                    color=color, linestyle="none", zorder=2)
 
         n_uplimits = 0
         for df_u, color in [(self.df_Cs_116_plot_uplimit, "tab:brown"), (self.df_Cs_119_plot_uplimit, "tab:green")]:
@@ -3273,7 +3263,7 @@ class integrated_analysis():
                 if np.isfinite(x_u) and np.isfinite(y_u) and y_u > 0:
                     uplimit_to_bottom(x_u, y_u, color)
                     n_uplimits += 1
-        print(f"{n_uplimits} SBC upper limits drawn down to the bottom of the plot")
+        print(f"{n_uplimits} SBC upper limits drawn as bars from +1 sigma down to the bottom of the plot")
         ax.set_ylabel("Probability per energy deposited (events/keV) ", fontsize=fs_label)
         ax.set_yscale("log")
         ax.yaxis.label.set_color("red")
@@ -3534,12 +3524,12 @@ class integrated_analysis():
 
         sbc_custom_handles = [
             (
-                Line2D([0], [0], marker='s', color='none', markerfacecolor='tab:brown', markeredgecolor='tab:brown',
-                       markersize=8)
+                Line2D([0], [0], marker='o', color='none', markerfacecolor='tab:brown', markeredgecolor='tab:brown',
+                       markersize=marker_size)
             ),
             (
-                Line2D([0], [0], marker='s', color='none', markerfacecolor='tab:green', markeredgecolor='tab:green',
-                       markersize=8)
+                Line2D([0], [0], marker='o', color='none', markerfacecolor='tab:green', markeredgecolor='tab:green',
+                       markersize=marker_size)
             )
         ]
 
@@ -3598,16 +3588,16 @@ class integrated_analysis():
             ax.text((box.x0 + box.x1) / 2, box.y1 + 0.01, "SBC Data", transform=ax.transAxes,
                     ha="center", va="bottom", zorder=5, **sbc_label_style)
 
-        # plt.show()
+        plt.show()
         plt.rcParams.update(rc_before)  # back to the style used by the other plots
-        if rate_cut==False:
-            plt.savefig(self.plot_path + f"gamma_rejection{self.volume_option}_{radi_source}_PSN_new_geo.pdf")
-        else:
-            plt.savefig(self.plot_path + f"gamma_rejection{self.volume_option}_{radi_source}_PSN_ratecut_new_geo.pdf")
-        if rate_cut==False:
-            plt.savefig(self.plot_path + f"gamma_rejection{self.volume_option}_{radi_source}_PSN_new_geo.png")
-        else:
-            plt.savefig(self.plot_path + f"gamma_rejection{self.volume_option}_{radi_source}_PSN_ratecut_new_geo.png")
+        # if rate_cut==False:
+        #     plt.savefig(self.plot_path + f"gamma_rejection{self.volume_option}_{radi_source}_PSN_new_geo.pdf")
+        # else:
+        #     plt.savefig(self.plot_path + f"gamma_rejection{self.volume_option}_{radi_source}_PSN_ratecut_new_geo.pdf")
+        # if rate_cut==False:
+        #     plt.savefig(self.plot_path + f"gamma_rejection{self.volume_option}_{radi_source}_PSN_new_geo.png")
+        # else:
+        #     plt.savefig(self.plot_path + f"gamma_rejection{self.volume_option}_{radi_source}_PSN_ratecut_new_geo.png")
     def gamma_rejection_plot_PSN_v3_PICOonly(self, rate_cut=False, radi_source="Cs", plot_fitting=True):
         # print Q vs per keV and Eion per interaction
 
@@ -4598,7 +4588,9 @@ class integrated_analysis():
         )
         return new_edges, rebinned_counts
 
-    def concat_PT_condition(self, df, upperlimit=True, keep=True):
+    def concat_PT_condition(self, df, upperlimit=True, keep=True, one_sigma=False):
+        # one_sigma=False: rows compatible with zero get the 90% CL upper limit (default)
+        # one_sigma=True : they get rate + 1 sigma instead (the top of their 1-sigma range)
         print("df test", df[['Seitz Threshold [keV]',"Clean Rate [mHz]","Clean Rate Sigma [mHz]"]])
         df_combined = df.groupby(
             ['Pressure [bara]', 'Seitz Threshold [keV]', 'Eion_rl-1_rhol-1 [GeVcm**2 g-1]', 'Q_rl-1_rhol-1 [GeVcm**2 g-1]',
@@ -4642,7 +4634,7 @@ class integrated_analysis():
                         z_score = norm.ppf(target_prob)
 
                         # R_UL = R + sigma * z_score
-                        upper_limit = r + s * z_score
+                        upper_limit = (r + s) if one_sigma else (r + s * z_score)
 
                         # Assign upper limit to rate_col where condition holds
                         df_combined.loc[cond, rate_col] = upper_limit[cond]
@@ -4690,7 +4682,7 @@ class integrated_analysis():
                         z_score = norm.ppf(target_prob)
 
                         # R_UL = R + sigma * z_score
-                        upper_limit = r + s * z_score
+                        upper_limit = (r + s) if one_sigma else (r + s * z_score)
 
                         # Assign upper limit to rate_col where condition holds
                         df_combined.loc[cond, rate_col] = upper_limit[cond]
