@@ -3422,6 +3422,13 @@ class integrated_analysis():
                 sbc = result_Q2_xe[0] * np.exp(-result_Q2_xe[1] * Q)
                 print(T, "Q =", Q, "Drexel/SBC =", drexel / sbc)
 
+            for x in (1.0, 1.5, 2.0, 2.5, 3.1):
+                Q = self.interpolate_all_keys_vectorized("Seitz Threshold [keV]", np.array([x]), thermal_119_table)[
+                    "Q_rl-1_rhol-1 [GeVcm**2 g-1]"][0]
+                fit_threshold = result_Q_keV[0] * np.exp(-result_Q_keV[1] * x) * SCALE_FACTOR
+                fit_Q = result_Q2_xe[0] * np.exp(-result_Q2_xe[1] * Q)
+                print(x, "keV  Q =", Q, " threshold-fit / Q-fit =", fit_threshold / fit_Q)
+
             # ax[0, 0].plot(SBC_Q_list, SBC_keV_list, label="SBC Best Fit", color="black")
 
         # fitting parameter
