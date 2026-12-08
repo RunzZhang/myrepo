@@ -3408,12 +3408,12 @@ class integrated_analysis():
         # values at Seitz threshold x_eval [keV], in left-axis units (events/keV):
         # the two edges of the Drexel band and their average, and the SBC best fit
         x_eval = 3.1
-        drexel_116 = np.interp(x_eval, Drex_Q_116_list, Drex_phot_list / SCALE_FACTOR)
-        drexel_119 = np.interp(x_eval, Drex_Q_119_list, Drex_phot_list / SCALE_FACTOR)
+        drexel_116 = np.interp(x_eval, Drex_Q_116_list, Drex_phot_list)
+        drexel_119 = np.interp(x_eval, Drex_Q_119_list, Drex_phot_list)
         print(f"at x = {x_eval} keV: Drexel {drexel_116:.3g} (116.7 K), {drexel_119:.3g} (119.6 K), "
-              f"average {(drexel_116 + drexel_119) / 2:.3g} /keV")
+              f"average {(drexel_116 + drexel_119) / 2:.3g} /K photo")
         if plot_fitting:
-            print(f"at x = {x_eval} keV: SBC best fit {a2 * np.exp(-b2 * x_eval):.3g} /keV")
+            print(f"at x = {x_eval} keV: SBC best fit {a2 * np.exp(-b2 * x_eval)*SCALE_FACTOR:.3g} /K photo")
 
             # ax[0, 0].plot(SBC_Q_list, SBC_keV_list, label="SBC Best Fit", color="black")
 
