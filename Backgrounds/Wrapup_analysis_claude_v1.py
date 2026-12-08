@@ -3388,7 +3388,10 @@ class integrated_analysis():
             min_value = min_row["Seitz Threshold [keV]"]
             max_value = max_row["Seitz Threshold [keV]"]
 
-            SBC_x_plot = np.linspace(min_value, max_value, 100)
+            # draw the fit from the lowest data threshold to the right edge of the plot
+            # (beyond max_value, the last data point, the line is an extrapolation)
+            fit_right = max(max_value, ax.get_xlim()[1])
+            SBC_x_plot = np.linspace(min_value, fit_right, 100)
             SBC_y_plot = a2 * np.exp(-b2 * SBC_x_plot)
 
             # Plotting on Matplotlib axis
