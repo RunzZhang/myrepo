@@ -2551,6 +2551,13 @@ class integrated_analysis():
                       rf"$B$ = {B:.3g} GeV cm$^2$g$^{{-1}}$  ($1/B$ = {1 / B:.3g})",
                       "(published fit; no uncertainty given here)"]
         self.add_fit_text(ax[1, 1], fit_lines, loc="upper right", name="ax[1, 1]")
+        # values of the two curves of this panel at one x (Q r^-1 rho^-1), per Xe absorption
+        x_check = 3.2
+        drexel_at_x = A * np.exp(-x_check / B)
+        print(f"ax[1, 1] at x = {x_check}: Drexel {drexel_at_x:.4g}")
+        if plot_fitting:
+            sbc_at_x = result_Q2_xe[0] * np.exp(-result_Q2_xe[1] * x_check)
+            print(f"ax[1, 1] at x = {x_check}: SBC best fit {sbc_at_x:.4g}, Drexel / SBC = {drexel_at_x / sbc_at_x:.4g}")
 
         ax[1, 1].set_xlabel(r"$Q_{Seitz} r_l^{-1} \rho_l^{-1}$ [GeV cm$^2$ g$^{-1}$]", fontsize=16)
         ax[1, 1].set_xlim(1, 3.2)
