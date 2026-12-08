@@ -205,15 +205,15 @@ class integrated_analysis():
         #
         # self.gamma_rejection_plot_v3()
 
-        # self.gamma_rejection_plot_PSN_full_panel_v2(rate_cut=True, plot_fitting=True)
-        self.gamma_rejection_plot_PSN_full_panel_v2(rate_cut=True, radi_source="Co", plot_fitting=True)
+        self.gamma_rejection_plot_PSN_full_panel_v2(rate_cut=True, plot_fitting=True)
+        # self.gamma_rejection_plot_PSN_full_panel_v2(rate_cut=True, radi_source="Co", plot_fitting=True)
         # self.gamma_rejection_plot_output(pressure_plot=True)
         # self.gamma_rejection_plot_output()
 
         # self.gamma_rejection_plot_PSN_v3(rate_cut=True, radi_source="Cs", plot_fitting=False)
         # self.gamma_rejection_plot_PSN_v3(rate_cut=True, radi_source="Cs", plot_fitting=True)
-        # self.gamma_rejection_plot_PSN_v4(rate_cut=True, radi_source="Cs", plot_fitting=True)
-        self.gamma_rejection_plot_PSN_v4(rate_cut=True, radi_source="Co", plot_fitting=True)
+        self.gamma_rejection_plot_PSN_v4(rate_cut=True, radi_source="Cs", plot_fitting=True)
+        # self.gamma_rejection_plot_PSN_v4(rate_cut=True, radi_source="Co", plot_fitting=True)
         # self.gamma_rejection_plot_PSN_v3_PICOonly(rate_cut=True, radi_source="Cs", plot_fitting=False)
 
 
@@ -3403,6 +3403,16 @@ class integrated_analysis():
                 linestyle="--",
 
             )
+
+        # values at Seitz threshold x_eval [keV], in left-axis units (events/keV):
+        # the two edges of the Drexel band and their average, and the SBC best fit
+        x_eval = 3.1
+        drexel_116 = np.interp(x_eval, Drex_Q_116_list, Drex_phot_list / SCALE_FACTOR)
+        drexel_119 = np.interp(x_eval, Drex_Q_119_list, Drex_phot_list / SCALE_FACTOR)
+        print(f"at x = {x_eval} keV: Drexel {drexel_116:.3g} (116.7 K), {drexel_119:.3g} (119.6 K), "
+              f"average {(drexel_116 + drexel_119) / 2:.3g} /keV")
+        if plot_fitting:
+            print(f"at x = {x_eval} keV: SBC best fit {a2 * np.exp(-b2 * x_eval):.3g} /keV")
 
             # ax[0, 0].plot(SBC_Q_list, SBC_keV_list, label="SBC Best Fit", color="black")
 
