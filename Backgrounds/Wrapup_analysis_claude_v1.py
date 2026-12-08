@@ -3186,7 +3186,7 @@ class integrated_analysis():
         # Plot Cs 116K ONCE on the left axis
         print("116K",self.df_Cs_116_plot[["Seitz Threshold [keV]","Rejection Rate KeV[/keV]"]])
         print("119K", self.df_Cs_119_plot[["Seitz Threshold [keV]","Rejection Rate KeV[/keV]"]])
-        ax.errorbar(
+        sbc_116_points = ax.errorbar(
             self.df_Cs_116_plot_valid["Seitz Threshold [keV]"],
             self.df_Cs_116_plot_valid["Rejection Rate KeV[/keV]"],
             yerr=self.df_Cs_116_plot_valid["Rejection Sigma KeV[/keV]"],
@@ -3198,7 +3198,7 @@ class integrated_analysis():
         )
 
         # Plot Cs 119K ONCE on the left axis
-        ax.errorbar(
+        sbc_119_points = ax.errorbar(
             self.df_Cs_119_plot_valid["Seitz Threshold [keV]"],
             self.df_Cs_119_plot_valid["Rejection Rate KeV[/keV]"],
             yerr=self.df_Cs_119_plot_valid["Rejection Sigma KeV[/keV]"],
@@ -3522,16 +3522,9 @@ class integrated_analysis():
         #     )
         # ]
 
-        sbc_custom_handles = [
-            (
-                Line2D([0], [0], marker='o', color='none', markerfacecolor='tab:brown', markeredgecolor='tab:brown',
-                       markersize=marker_size)
-            ),
-            (
-                Line2D([0], [0], marker='o', color='none', markerfacecolor='tab:green', markeredgecolor='tab:green',
-                       markersize=marker_size)
-            )
-        ]
+        # the plotted data points themselves, so the legend shows the same symbol:
+        # a circle with its capped error bar
+        sbc_custom_handles = [sbc_116_points, sbc_119_points]
 
         sbc_custom_labels = [
             "SBC (Ar+CF$_4$+Xe) 116.7 K",
