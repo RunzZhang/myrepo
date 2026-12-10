@@ -3432,7 +3432,7 @@ class integrated_analysis():
             # Drexel (average of the two band edges) vs the SBC best fit at several thresholds,
             # per K-shell photoabsorption. np.interp does not extrapolate, so a threshold outside a
             # Drexel curve is reported as outside instead of taking the curve's end value.
-            for x in (0.0, 1.0, 2.0, 3.0):
+            for x in (0.5, 1.0, 2.0, 3.0):
                 edges = []
                 for x_list in (Drex_Q_116_list, Drex_Q_119_list):
                     x_arr = np.asarray(x_list, dtype=float)
