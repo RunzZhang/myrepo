@@ -3429,6 +3429,25 @@ class integrated_analysis():
                 fit_Q = result_Q2_xe[0] * np.exp(-result_Q2_xe[1] * Q)
                 print(x, "keV  Q =", Q, " threshold-fit / Q-fit =", fit_threshold / fit_Q)
 
+            # Drexel (average of the two band edges) vs the SBC best fit at several thresholds,
+            # per K-shell photoabsorption. np.interp does not extrapolate, so a threshold outside a
+            # Drexel curve is reported as outside instead of taking the curve's end value.
+            for x in (0.0, 1.0, 2.0, 3.0):
+                edges = []
+                for x_list in (Drex_Q_116_list, Drex_Q_119_list):
+                    x_arr = np.asarray(x_list, dtype=float)
+                    if np.nanmin(x_arr) <= x <= np.nanmax(x_arr):
+                        edges.append(np.interp(x, x_arr, Drex_phot_list))
+                sbc = a2 * np.exp(-b2 * x) * SCALE_FACTOR
+                if len(edges) == 2:
+                    drexel_avg = (edges[0] + edges[1]) / 2
+                    print(f"at x = {x} keV: Drexel average {drexel_avg:.3g}, SBC best fit {sbc:.3g} /K photo, "
+                          f"Drexel / SBC = {drexel_avg / sbc:.3g}")
+                else:
+                    print(f"at x = {x} keV: Drexel band does not reach this threshold "
+                          f"(starts at {min(np.nanmin(Drex_Q_116_list), np.nanmin(Drex_Q_119_list)):.3g} keV); "
+                          f"SBC best fit {sbc:.3g} /K photo")
+
             # ax[0, 0].plot(SBC_Q_list, SBC_keV_list, label="SBC Best Fit", color="black")
 
         # fitting parameter
