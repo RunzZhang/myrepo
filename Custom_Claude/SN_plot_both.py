@@ -222,6 +222,7 @@ class SN():
             # self.find_boundary()
             # self.write_sims_results()
             self.write_sims_results(plot=True)
+            # self.new_geometry_check_request()
             # self.write_sims_results_thesis()
 
 
@@ -233,12 +234,64 @@ class SN():
             # self.write_doped_sims_results()
 
             self.write_doped_sims_results_v2(self.merged_df_phot, bin_start_mev=0, bin_end_mev=0.4, bin_width_mev=0.0005, plot=True)
+            # self.new_geometry_check_request()
             # where the gammas are absorbed by xenon (positions in the LAr):
             # self.find_boundary_xenon()
             # self.find_boundary_xenon(k_shell_only=True)
 
             # photo process analysis
             # self.read_ER_Ar_pho_per_deposit_rate()
+
+    def new_geometry_check_request(self):
+        # Numbers for checking the new geometry, from the data loaded in this run (already cut to
+        # self.volume in combine_df). A run loads either the normal or the doped part CSVs, so:
+        #   normal run (doped=False): 1. energy deposited by primary gammas in the LAr per event in
+        #                                which a primary gamma interacts there
+        #   doped run  (doped=True) : 2. xenon K-shell Compton + photoabsorption counts (selected as
+        #                                in write_doped_sims_results_v2), compared with the number of
+        #                                simulated events and with the events in which a gamma is in LAr_phys
+        # Returns the numbers as a dict (also kept in self.geometry_check).
+        print(f"new geometry check ({'doped' if self.doped else 'normal'} run, volume '{self.volume or 'all LAr'}'):")
+        result = {}
+        if not self.doped:
+            # 1. primary gamma energy deposit per event with a primary interaction in the LAr
+            lar_primary = self.merged_df_primary[self.merged_df_primary["Volume"] == "LAr_phys"]
+            ER_Ar_primary = lar_primary["ER_near/eV"] / 1000  # keV, as in write_sims_results
+            total_energy_kev = float(ER_Ar_primary.sum())
+            n_events = int(lar_primary["Event"].nunique())  # unique events among the ER_Ar_primary rows
+            result = {"total_energy_keV": total_energy_kev, "n_events_primary_in_LAr": n_events,
+                      "energy_per_event_keV": total_energy_kev / n_events if n_events else np.nan}
+            print(f"    total primary energy deposit in LAr : {total_energy_kev:.6g} keV")
+            print(f"    events with a primary ER in LAr     : {n_events}")
+            print(f"    energy per event                    : {result['energy_per_event_keV']:.4g} keV")
+        else:
+            # 2. xenon K-shell interactions, selected exactly as in write_doped_sims_results_v2
+            df = self.merged_df_phot
+            gamma_df = df[df["name"] == "gamma"]
+            compt_df = gamma_df[gamma_df["Process"] == "compt"]
+            # same seed and same rows as write_doped_sims_results_v2, so the same Xe Compton selection
+            random_rolls = np.random.default_rng(12345).random(len(compt_df))
+            n_xe_compt = int((random_rolls < compt_df["Target_PXe"].to_numpy()).sum())
+            n_k_compt = n_xe_compt * 2 / 54.0  # K-shell share: 2 of the 54 Xe electrons
+            phot_df = gamma_df[gamma_df["Process"] == "phot"]
+            n_k_phot = int(((phot_df["Pre_Target"] == 1.0) & (phot_df["Shell_ID"] == 0)).sum())
+            n_k = n_k_compt + n_k_phot
+            n_simulated = self.G4_phot_gamma  # simulated events of the doped run (set in read_files)
+            n_gamma_in_lar = int(gamma_df.loc[gamma_df["Volume"] == "LAr_phys", "Event"].nunique())
+            result = {"n_K_compton": n_k_compt, "n_K_photoabsorption": n_k_phot, "n_K_total": n_k,
+                      "n_simulated_events": n_simulated, "n_events_gamma_in_LAr": n_gamma_in_lar,
+                      "K_per_simulated_event": n_k / n_simulated,
+                      "K_per_event_gamma_in_LAr": n_k / n_gamma_in_lar if n_gamma_in_lar else np.nan}
+            print(f"    Xe K-shell Compton (x 2/54)         : {n_k_compt:.6g}  (from {n_xe_compt} Xe Compton)")
+            print(f"    Xe K-shell photoabsorption          : {n_k_phot}")
+            print(f"    Xe K-shell total                    : {n_k:.6g}")
+            print(f"    simulated events (G4_phot_gamma)    : {n_simulated:.6g}")
+            print(f"    events with a gamma in LAr_phys     : {n_gamma_in_lar}")
+            print(f"    K-shell / simulated events          : {result['K_per_simulated_event']:.4g}")
+            print(f"    K-shell / events with gamma in LAr  : {result['K_per_event_gamma_in_LAr']:.4g}")
+        self.geometry_check = result
+        return result
+
     def read_emit_spectrum(self):
         df_init_emit = self.merged_df_primary[(self.merged_df_primary["Volume"] == 'calibration_Be_phys') & (
                     self.merged_df_primary["name"] == 'gamma') & (self.merged_df_primary["Step ID"] == 1)]
@@ -1433,7 +1486,7 @@ class SN():
 
         cumulative_threshold_array_all[0] = np.array(
             [sum(energy_deposit_list_all[i:]) for i in range(len(energy_deposit_list_all))])
-        print("total count* energy Co", cumulative_threshold_per_scatter_array_all[0][0],
+        print("total count* energy", cumulative_threshold_per_scatter_array_all[0][0],
               cumulative_threshold_per_scatter_array_all[0][0] / cumulative_threshold_array_all[0][0])
 
         output_list = [Rate_factor, hist_array_all, cumulative_threshold_per_scatter_array_all[0],
@@ -1961,8 +2014,10 @@ if __name__=="__main__":
     # sn = SN(doped=False, source="Cs", volume="bulk", jar="new", cut="new")            # check: old cut on new jar
     # sn = SN(doped=True, source="Cs", volume="bulk", jar="new", cut="new")
 
-    sn = SN(doped=False, source="Co", volume="bulk", jar="new", cut="new")  # check: old cut on new jar
-    sn = SN(doped=True, source="Co", volume="bulk", jar="new", cut="new")
+    # sn = SN(doped=False, source="Co", volume="bulk", jar="new", cut="new")  # check: old cut on new jar
+    # sn = SN(doped=True, source="Co", volume="bulk", jar="new", cut="new")
+
+
     #
     # sn = SN(doped=True, source="Co", volume="bulk")
     # sn = SN(doped=True, source="Co", volume="dome")
@@ -1985,3 +2040,10 @@ if __name__=="__main__":
     # sn = SN(doped=False, source="Hot_Cs", volume="dome")
 
     # test = test_csv()
+
+    # paper test request by Gray
+    sn = SN(doped=False, source="Cs", volume="", jar="new", cut="new")# check: old cut on new jar
+    # sn = SN(doped=True, source="Cs", volume="", jar="new", cut="new")  # check: old cut on new jar
+    sn.new_geometry_check_request()
+
+    # sn = SN(doped=True, source="Cs", volume="bulk", jar="new", cut="new")
