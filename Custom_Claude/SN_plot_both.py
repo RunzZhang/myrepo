@@ -1371,9 +1371,24 @@ class SN():
         if plot:
             fig, axes = plt.subplots(1, 2, figsize=(12, 12))
 
+            # bulk boundaries (same as region_cut / draw_bulk_box)
+            bulk_r = self.REGIONS[self.cut]["bulk_r"]
+            bulk_z_lo, bulk_z_hi = self.REGIONS[self.cut]["bulk_z"]
+
+            def hist_bulk_filled(ax, xdata, x_range, x_is_r2):
+                # 2D histogram where empty bins INSIDE the bulk are drawn as 0 (darkest colour) and
+                # empty bins OUTSIDE it are left blank; a bin counts as inside when its centre is
+                # inside the bulk (bins cut by the bulk edge count by their centre)
+                counts, x_edges, z_edges = np.histogram2d(xdata, z, bins=num_bins, range=[x_range, [200, 700]])
+                x_c = (x_edges[:-1] + x_edges[1:]) / 2
+                z_c = (z_edges[:-1] + z_edges[1:]) / 2
+                r_c = np.sqrt(x_c) if x_is_r2 else x_c
+                inside = ((r_c[:, None] < bulk_r) & (z_c[None, :] > bulk_z_lo) & (z_c[None, :] <= bulk_z_hi))
+                shown = np.ma.masked_where((counts == 0) & ~inside, counts)
+                return ax.pcolormesh(x_edges, z_edges, shown.T, cmap="viridis", vmin=0, vmax=counts.max())
+
             # Plot 1: R vs Z
-            _, _, _, im1 = axes[0].hist2d(r, z, bins=num_bins, range=[[0, 116], [200, 700]],
-                                          cmap="viridis", cmin=1)
+            im1 = hist_bulk_filled(axes[0], r, [0, 116], x_is_r2=False)
             axes[0].set_title(f"{label} ($R$ vs $Z$)")
             axes[0].set_xlabel("$R$ [mm]")
             axes[0].set_ylabel("$Z$ [mm]")
@@ -1385,8 +1400,7 @@ class SN():
             fig.colorbar(im1, ax=axes[0], label="Counts per bin")
 
             # Plot 2: equal-volume bins (R^2 vs Z)
-            _, _, _, im2 = axes[1].hist2d(r ** 2, z, bins=num_bins, range=[[0, 116 ** 2], [200, 700]],
-                                          cmap="viridis", cmin=1)
+            im2 = hist_bulk_filled(axes[1], r ** 2, [0, 116 ** 2], x_is_r2=True)
             axes[1].set_title(f"{label}, equal-volume bins ($R^2$ vs $Z$)")
             axes[1].set_xlabel("$R^2$ [$mm^2$]")
             axes[1].set_ylabel("$Z$ [mm]")
