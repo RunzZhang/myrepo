@@ -1342,14 +1342,14 @@ class SN():
             # plt.show()
             plt.savefig(self.plot_path+f"boundary_finder{self.out_tag}.pdf")
 
-    def find_boundary_xenon(self, k_shell_only=False, num_bins=30, plot=True):
+    def find_boundary_xenon(self, k_shell_only=False, num_bins=25, plot=True):
         # Doped version of find_boundary: where in the LAr the gammas are absorbed by xenon.
         # Uses self.merged_df_phot (doped part CSVs, already cut in combine_df) and selects
         # photoelectric absorptions on Xe (Pre_Target == 1); k_shell_only=True keeps the
         # Xe K-shell ones only (Shell_ID == 0).
         # Statistics are low (~1000 entries), so fewer bins are used and empty bins are left
         # blank (cmin=1) instead of being coloured as zero.
-        from matplotlib.ticker import FuncFormatter
+        from matplotlib.ticker import FuncFormatter, AutoMinorLocator
 
         df = self.merged_df_phot
         xe = df[(df["Volume"] == "LAr_phys") & (df["name"] == "gamma")
@@ -1379,6 +1379,7 @@ class SN():
             axes[0].set_ylabel("$Z$ [mm]")
             axes[0].set_xlim(0, 116)
             axes[0].set_ylim(200, 700)
+            axes[0].yaxis.set_minor_locator(AutoMinorLocator())  # minor ticks on Z
             self.draw_bulk_box(axes[0], x_axis="r")
             axes[0].legend(loc="upper right")
             fig.colorbar(im1, ax=axes[0], label="Counts per bin")
@@ -1391,6 +1392,7 @@ class SN():
             axes[1].set_ylabel("$Z$ [mm]")
             axes[1].set_xlim(0, 116 ** 2)
             axes[1].set_ylim(200, 700)
+            axes[1].yaxis.set_minor_locator(AutoMinorLocator())  # minor ticks on Z
 
             def square_formatter(val, pos):
                 if val < 0:
