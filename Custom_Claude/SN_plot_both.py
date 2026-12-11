@@ -237,7 +237,7 @@ class SN():
             # self.new_geometry_check_request()
             # where the gammas are absorbed by xenon (positions in the LAr):
             # self.find_boundary_xenon()
-            # self.find_boundary_xenon(k_shell_only=True)
+            self.find_boundary_xenon(k_shell_only=True)
 
             # photo process analysis
             # self.read_ER_Ar_pho_per_deposit_rate()
