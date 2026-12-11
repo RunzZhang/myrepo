@@ -2042,8 +2042,8 @@ if __name__=="__main__":
     # test = test_csv()
 
     # paper test request by Gray
-    sn = SN(doped=False, source="Cs", volume="", jar="new", cut="new")# check: old cut on new jar
-    # sn = SN(doped=True, source="Cs", volume="", jar="new", cut="new")  # check: old cut on new jar
+    # sn = SN(doped=False, source="Cs", volume="", jar="new", cut="new")# check: old cut on new jar
+    sn = SN(doped=True, source="Cs", volume="", jar="new", cut="new")  # check: old cut on new jar
     sn.new_geometry_check_request()
 
     # sn = SN(doped=True, source="Cs", volume="bulk", jar="new", cut="new")
