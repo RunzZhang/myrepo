@@ -3404,6 +3404,10 @@ class integrated_analysis():
 
             )
 
+            # SBC fit value, events per keV deposited (left axis), at these Seitz thresholds [keV]
+            for x in (0.8, 0.9):
+                print(f"SBC fit at Q_Seitz = {x} keV: {a2 * np.exp(-b2 * x):.3g} events/keV")
+
         # simple test
         # values at Seitz threshold x_eval [keV], in left-axis units (events/keV):
         # the two edges of the Drexel band and their average, and the SBC best fit
